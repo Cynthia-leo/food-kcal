@@ -240,6 +240,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .field>.key-row{display:flex;gap:8px;margin-bottom:0;font-size:inherit;font-weight:inherit}
 .key-row .input{flex:1;min-width:0}
 .key-info{margin-top:6px}
+.key-info.bad{color:var(--err)}
 details{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
 summary{padding:11px 0;font-weight:600;font-size:14px;cursor:pointer}
 details[open]{padding-bottom:12px}
@@ -2691,7 +2692,7 @@ Gelato香水椰|香水椰|237
       base: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-seed-2-2-turbo-261215', keyHint: '火山方舟的 API Key',
       desc: '字节跳动的豆包大模型，国内网络可用。密钥要在火山方舟（火山引擎的大模型平台）上创建。',
       site: 'https://ark.volcengine.com/region:cn-beijing/apiKey', siteName: '火山方舟控制台',
-      steps: ['打开火山方舟控制台，用火山引擎账号登录（没有账号要先注册，按网站的提示完成认证）。', '在左侧的“API Key 管理”里点“创建 API Key”，把它复制出来，粘贴到上面。', '到“开通管理”页面开通模型服务（默认用的模型是 doubao-seed-2-2-turbo）。', '按用量计费，价格和免费额度以官网为准。'],
+      steps: ['打开火山方舟控制台，用火山引擎账号登录（没有账号要先注册，按网站的提示完成认证）。', '在左侧的“API Key 管理”里点“创建 API Key”，再点它旁边的复制按钮，粘贴到上面。密钥是 36 位，或者 ark- 开头、一共 46 位。', '到“开通管理”页面开通模型服务（默认用的模型是 doubao-seed-2-2-turbo）。', '按用量计费，价格和免费额度以官网为准。'],
       quiet: true   // 它拒绝请求时不让网页看到原因，见 diagnose
     },
     {
@@ -2730,8 +2731,51 @@ Gelato香水椰|香水椰|237
 
   var SETTINGS_KEY = 'food-kcal-settings-v1';
   function defaultSettings() { return { provider: PROVIDERS[0].id, keys: {}, models: {}, customBase: '' }; }
-  function cleanKey(v) {
-    return String(v == null ? '' : v).replace(/\s+/g, '').replace(/^bearer/i, '').replace(/^["']+|["']+$/g, '');
+  // id 是哪一家的密钥；豆包的会多收拾一步。
+  function cleanKey(v, id) {
+    var raw = String(v == null ? '' : v).replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g, '');   // 复制时可能带上的、看不见的字符
+    var k = raw.replace(/\s+/g, '').replace(/^bearer/i, '').replace(/^["'“”‘’]+|["'“”‘’]+$/g, '');
+    return id === 'doubao' ? fixArkKey(k, raw) : k;
+  }
+
+  // 豆包（火山方舟）的密钥只有两种样子，别的它一律回“格式不对”（2026-12-22 用假密钥一种一种试出来的）：
+  //   36 位：8-4-4-4-12 的十六进制，要小写；46 位：ark- 加上那 36 位，再加 - 和 5 位（这 5 位大小写都行）。
+  // 它拒绝时不让网页看到原因，所以样子对不对，由网页自己先看一遍。
+  // 只提醒、不拦着：万一它以后换了新样子的密钥，照样能发出去试。
+  var HEX36 = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
+  var ARK_KEY = new RegExp('^(?:(' + HEX36 + ')|ark-(' + HEX36 + ')-([^\\s*]{5}))$', 'i');
+  var MASKED = /[*…•●·]|\.\.\./;
+  // 从一段文字里找出完整的豆包密钥。不完整的（比如 ark- 开头却少了结尾）不能当成 36 位的那种。
+  function findArkKeys(raw) {
+    var re = new RegExp('ark-' + HEX36 + '-[0-9a-z_]{5}(?![0-9a-z_-])|' + HEX36 + '(?![0-9a-z-])', 'gi'), out = [], m;
+    while ((m = re.exec(raw))) {
+      if (!/^ark-/i.test(m[0]) && /[0-9a-z-]$/i.test(raw.slice(0, m.index))) continue;
+      if (out.indexOf(m[0]) < 0) out.push(m[0]);
+    }
+    return out;
+  }
+  // 手机把字母变成了大写、横线变成了别的横线、粘了两遍、前后带着别的字，都收拾好；收拾不出来就原样返回。
+  function fixArkKey(k, raw) {
+    var dash = /[\u2010-\u2015\u2212\uff0d]/g, m, twice, found;
+    k = k.replace(dash, '-');
+    m = ARK_KEY.exec(k);
+    if (!m && (twice = /^(.{36}|.{46})\1+$/.exec(k))) m = ARK_KEY.exec(twice[1]);
+    if (!m && (found = findArkKeys(raw.replace(dash, '-'))).length === 1) m = ARK_KEY.exec(found[0]);
+    if (!m) return k;
+    return m[1] ? m[1].toLowerCase() : 'ark-' + m[2].toLowerCase() + '-' + m[3];
+  }
+  // 样子不对时，说清楚哪里不对；样子对的返回 ''。k 是 cleanKey 收拾过的。
+  function arkKeyProblem(k) {
+    if (ARK_KEY.test(k)) return '';
+    if (MASKED.test(k)) return '中间被星号遮住了，不是完整的密钥。在控制台点密钥旁边的复制按钮，再粘贴。';
+    if (/^api-?key/i.test(k)) return '这是密钥的名字，不是密钥。在控制台点它旁边的复制按钮，复制出来的才是。';
+    if (/^ak(lt|tp)/i.test(k)) return '这是火山引擎账号的 Access Key，不是火山方舟的 API Key。';
+    if (/^ep-/i.test(k)) return '这是接入点的编号，不是密钥。';
+    if (/^sk-/i.test(k)) return '这是别家的密钥，不是豆包的。';
+    if (new RegExp('^' + HEX36 + '-[^\\s*]{5}$', 'i').test(k)) return '开头少了“ark-”。';
+    var want = /^ark/i.test(k) ? 46 : 36, more = k.length - want;
+    return '豆包的密钥是 36 位，或者 ark- 开头、一共 46 位，' + (more < 0 ? '这个少了 ' + -more + ' 位，多半没复制全。'
+      : (more > 0 ? '这个多了 ' + more + ' 位，可能带上了别的字，或者粘了两遍。' : '这个位数对，但有写错的字符。'));
   }
   function cleanBase(v) {
     return String(v == null ? '' : v).trim().replace(/\/+$/, '').replace(/\/chat\/completions$/i, '').replace(/\/+$/, '');
@@ -2743,7 +2787,7 @@ Gelato香水椰|香水椰|237
       if (o && typeof o === 'object') {
         if (providerById(o.provider)) s.provider = o.provider;
         PROVIDERS.forEach(function (p) {
-          if (o.keys && typeof o.keys[p.id] === 'string') s.keys[p.id] = cleanKey(o.keys[p.id]);
+          if (o.keys && typeof o.keys[p.id] === 'string') s.keys[p.id] = cleanKey(o.keys[p.id], p.id);
           if (o.models && typeof o.models[p.id] === 'string') s.models[p.id] = o.models[p.id].trim();
         });
         if (typeof o.customBase === 'string') s.customBase = o.customBase.trim();
@@ -2760,14 +2804,14 @@ Gelato香水椰|香水椰|237
       id: p.id, kind: p.kind, name: p.name, quiet: !!p.quiet,
       base: p.id === 'custom' ? cleanBase(s.customBase) : p.base,
       model: String((s.models && s.models[p.id]) || '').trim() || p.model,
-      key: cleanKey(s.keys && s.keys[p.id])
+      key: cleanKey(s.keys && s.keys[p.id], p.id)
     };
   }
   function configProblem(s) {
     var c = activeConfig(s);
     if (!c.key) return '还没有填密钥。';
     // 控制台列表里显示的密钥常常中间被星号遮住，复制那串是用不了的
-    if (/[*…•●·]|\.\.\./.test(c.key)) return '密钥里有星号或省略号，看起来复制成了中间被遮住的样子。请在控制台点密钥旁边的复制按钮，复制完整的密钥再粘贴。';
+    if (MASKED.test(c.key)) return '密钥里有星号或省略号，看起来复制成了中间被遮住的样子。请在控制台点密钥旁边的复制按钮，复制完整的密钥再粘贴。';
     if (/[^\x21-\x7e]/.test(c.key)) return '密钥里有不该出现的字符（比如中文），请重新复制粘贴一次。';
     if (c.id === 'custom') {
       if (!/^https?:\/\/\S+$/i.test(c.base)) return '接口地址要填完整，以 https:// 开头。';
@@ -2777,10 +2821,17 @@ Gelato香水椰|香水椰|237
   }
   function isReady(s) { return !configProblem(s); }
   // 只说位数和开头结尾各 4 位，方便和控制台里的密钥对一下，不显示完整的密钥。
-  function keyHint(v) {
-    var k = cleanKey(v);
+  function keyHint(v, id) {
+    var k = cleanKey(v, id);
     if (!k) return '';
     return '已填 ' + k.length + ' 位' + (k.length >= 12 ? '，开头 ' + k.slice(0, 4) + '，结尾 ' + k.slice(-4) : '');
+  }
+  // 密钥框下面那行字。bad 是样子不对，要标红。
+  function keyInfo(v, id) {
+    var hint = keyHint(v, id), wrong = hint && id === 'doubao' ? arkKeyProblem(cleanKey(v, id)) : '';
+    if (!hint) return { text: '', bad: false };
+    if (wrong) return { text: hint + '。格式不对：' + wrong, bad: true };
+    return { text: hint + (id === 'doubao' ? '。格式是对的，' : '。') + '可以和控制台里的密钥对一下。', bad: false };
   }
 
   var SYSTEM_PROMPT = [
@@ -2973,9 +3024,11 @@ Gelato香水椰|香水椰|237
 
   // 豆包的接口在拒绝请求时，不给“允许网页读取”的许可，浏览器只会报一句“连不上”，分不清是断网还是被拒绝。
   // （成功的答复网页是读得到的：2026-12-17 用真密钥试过，测试连接通过。）
-  // 这里补发三个很小的请求，靠“通不通”和“花了多久”把几种情况分开：
+  // 这里补发几个很小的请求，靠“通不通”和“花了多久”把几种情况分开：
   // ① 不带密钥碰一下，看网络通不通；② 用假密钥发一次，量出“被立刻拒绝”要多久；③ 用真密钥再发一次。
   // 真密钥那次读到了答复，就是通的；也读不到、但明显比假密钥那次久，说明对方是忙了一阵才失败的，不是一上来就拒绝。
+  // 一上来就拒绝的，再分三种：④ 用真密钥去要模型列表，读得到就说明密钥没问题，毛病在模型或额度；
+  // ⑤ 发一个谁来都会放行的 OPTIONS，读得到说明这个浏览器和豆包之间是通的，那就是密钥不认；连它都读不到，是浏览器或网络的问题。
   function timed(run, ms) {
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
@@ -2988,6 +3041,7 @@ Gelato香水椰|香水椰|237
     }
     return Promise.resolve().then(function () { return run(ctrl ? ctrl.signal : undefined); }).then(done(true), done(false));
   }
+  var FAKE_KEY = 'invalid-key-for-timing';
   function diagnose(cfg, fetchImpl) {
     // 特意问得多一点：真要回答得花上几秒，和“立刻被拒绝”的差别才明显。
     var req = buildRequest(cfg, { text: textPrompt('一碗米饭、一份红烧肉、一份炒青菜、两个鸡蛋、一个苹果、一杯牛奶') });
@@ -3000,11 +3054,25 @@ Gelato香水椰|香水椰|237
         }).then(function (res) { return res.text(); });
       };
     }
+    function touch(method, path, key) {
+      return function (signal) {
+        return fetchImpl(cfg.base + path, {
+          method: method, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+          signal: signal, referrerPolicy: 'no-referrer', credentials: 'omit'
+        });
+      };
+    }
+    function whyRejected() {
+      return timed(touch('GET', '/models', cfg.key), 20000).then(function (list) {
+        if (list.ok) return 'keyok';
+        return timed(touch('OPTIONS', '/chat/completions', FAKE_KEY), 20000).then(function (hello) { return hello.ok ? 'rejected' : 'blocked'; });
+      });
+    }
     return timed(function (signal) {
       return fetchImpl(req.url, { method: 'POST', mode: 'no-cors', body: '{}', signal: signal, referrerPolicy: 'no-referrer', credentials: 'omit' });
     }, 15000).then(function (probe) {
       if (!probe.ok) return 'offline';
-      return timed(send('invalid-key-for-timing'), 20000).then(function (bad) {
+      return timed(send(FAKE_KEY), 20000).then(function (bad) {
         if (bad.ok) return 'unclear';
         if (bad.timedOut) return 'offline';
         return timed(send(cfg.key), 60000).then(function (real) {
@@ -3012,7 +3080,7 @@ Gelato香水椰|香水椰|237
           if (real.timedOut) return 'unclear';
           var extra = real.ms - bad.ms;
           if (extra >= 1500 && real.ms >= bad.ms * 1.6) return 'stalled';
-          if (extra <= 700 || real.ms <= bad.ms * 1.3) return 'rejected';
+          if (extra <= 700 || real.ms <= bad.ms * 1.3) return whyRejected();
           return 'unclear';
         });
       });
@@ -3020,7 +3088,13 @@ Gelato香水椰|香水椰|237
   }
   function quietError(cfg, kind, hasImage) {
     if (kind === 'offline') return networkError(cfg);
-    if (kind === 'rejected') return '豆包拒绝了这次请求，没让网页看到原因。最常见的是密钥没粘对：到设置里把密钥删掉，重新粘贴完整的（不能带星号），再点“测试连接”。其次是模型没在火山方舟的“开通管理”里开通，或者账户欠费、没有可用额度。';
+    if (kind === 'rejected') {
+      var wrong = cfg.id === 'doubao' ? arkKeyProblem(cfg.key) : '';
+      if (wrong) return '豆包拒绝了这次请求，因为密钥的格式不对：' + wrong + '到设置里清空密钥，重新粘贴一次。';
+      return '豆包拒绝了这次请求，没让网页看到原因。密钥的格式是对的，多半是：有一位抄错了；这个密钥已经在控制台删掉了；或者创建时限制了能用它的网络（IP）。最省事的办法是在火山方舟控制台新建一个 API Key，不设限制，点复制按钮，再粘贴过来。新的也不行，就看“开通管理”里模型有没有开通、账户有没有欠费。';
+    }
+    if (kind === 'keyok') return '豆包认得这个密钥，但没让模型回答，也没让网页看到原因。到火山方舟控制台看两处：“开通管理”里有没有开通 ' + cfg.model + '；账户有没有欠费，免费额度有没有用完。';
+    if (kind === 'blocked') return '这个浏览器读不到豆包的答复，多半不是密钥的问题。换一个浏览器打开试试（在微信里的话，点右上角“···”，选用浏览器打开的那一项）；开着代理或 VPN 的话，先关掉再试。';
     if (kind === 'stalled') return '豆包忙了一阵，最后没有把结果交给网页，也没说原因。多半是它那边暂时出了问题或者太忙，请过一会儿再试；一直这样的话，到火山方舟控制台看看账户和模型的状态。';
     if (kind === 'open') {
       return hasImage
@@ -3068,7 +3142,7 @@ Gelato香水椰|香水椰|237
     loadDiary: loadDiary, saveDiary: saveDiary, cleanEntry: cleanEntry, cleanGoal: cleanGoal, addEntries: addEntries, takeEntry: takeEntry, putEntry: putEntry,
     changeEntry: changeEntry, dayTotal: dayTotal, dayMeals: dayMeals, lastDays: lastDays, goalState: goalState, diaryText: diaryText, restoreDiary: restoreDiary,
     providerById: providerById, defaultSettings: defaultSettings, loadSettings: loadSettings, saveSettings: saveSettings,
-    cleanKey: cleanKey, activeConfig: activeConfig, configProblem: configProblem, isReady: isReady, keyHint: keyHint,
+    cleanKey: cleanKey, activeConfig: activeConfig, configProblem: configProblem, isReady: isReady, keyHint: keyHint, keyInfo: keyInfo, arkKeyProblem: arkKeyProblem,
     photoPrompt: photoPrompt, textPrompt: textPrompt, buildRequest: buildRequest, readReply: readReply,
     extractJson: extractJson, normalizeResult: normalizeResult, callAi: callAi, diagnose: diagnose
   };
@@ -3945,9 +4019,10 @@ Gelato香水椰|香水椰|237
   }
 
   function paintKeyInfo() {
-    var t = L.keyHint($('#key').value);
-    $('#keyInfo').textContent = t ? t + '。可以和控制台里的密钥对一下。' : '';
-    show($('#keyInfo'), !!t);
+    var info = L.keyInfo($('#key').value, draft.provider), el = $('#keyInfo');
+    el.textContent = info.text;
+    el.classList.toggle('bad', info.bad);
+    show(el, !!info.text);
   }
 
   function syncFields() {
@@ -3989,7 +4064,7 @@ Gelato香水椰|香水椰|237
   }
 
   function readDraft() {
-    draft.keys[draft.provider] = L.cleanKey($('#key').value);
+    draft.keys[draft.provider] = L.cleanKey($('#key').value, draft.provider);
     draft.models[draft.provider] = $('#model').value.trim();
     draft.customBase = $('#base').value.trim();
   }
