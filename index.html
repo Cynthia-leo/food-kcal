@@ -7,8 +7,8 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f5f4ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141618" media="(prefers-color-scheme: dark)">
-<title>食物热量 · 拍照识别 / 文字搜索</title>
-<meta name="description" content="拍一张照片或输入名字，查食物有多少热量。">
+<title>食物热量 · 拍照识别 / 文字搜索 / 饮食记录</title>
+<meta name="description" content="拍一张照片或输入名字，查食物有多少热量，记下每天吃了什么。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2410c'/%3E%3Cpath d='M32 10c3 11 15 16 15 29a15 15 0 0 1-30 0c0-6 4-10 6-14 1 5 4 6 5 6 3-6 1-14 4-21z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -27,9 +27,9 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
-button,input{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-h1,h2,p{margin:0}
+h1,h2,h3,p{margin:0}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
 .muted{color:var(--muted)}
@@ -44,9 +44,10 @@ h1,h2,p{margin:0}
 .icon-btn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
 .icon-btn.ghost{border:0;background:transparent;color:var(--muted)}
 
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--seg);border-radius:14px;margin-bottom:14px}
-.tab{height:44px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--seg);border-radius:14px;margin-bottom:14px}
+.tab{height:44px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;white-space:nowrap}
 .tab .ic{width:20px;height:20px}
+@media (max-width:359px){.tab .ic{display:none}}
 .tab[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
@@ -57,7 +58,7 @@ h1,h2,p{margin:0}
 .btn .ic{width:20px;height:20px}
 .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 .btn-row.left{justify-content:flex-start;margin-top:16px}
-:is(.btn,.tab,.icon-btn,.food-head,.chip,.del,.stepper button):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+:is(.btn,.tab,.icon-btn,.food-head,.chip,.del,.stepper button,.eat-row,.wk,.linkish):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 
 .setup h2{font-size:19px;margin-bottom:6px}
 .setup p{color:var(--muted)}
@@ -135,12 +136,91 @@ h1,h2,p{margin:0}
 .parts-sum .muted{margin-left:6px;font-weight:400}
 .parts>.muted{padding:12px 0;border-top:1px solid var(--line)}
 .calc{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-label{font-weight:600}
+.brands{padding:4px 0}
+.brands .chip{height:34px;padding:0 13px}
+@media (hover:hover) and (pointer:fine){.cats{flex-wrap:wrap;overflow:visible}}
+.shop-note{margin:2px 2px 0;font-size:13px;color:var(--muted)}
+.opt{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.opt-label{flex:none;width:34px;font-size:13px;line-height:34px;color:var(--muted)}
+.opt .quick{gap:6px;margin-bottom:0}
+.opt .chip{height:34px;padding:0 12px}
+.opt .calc{gap:10px}
+.opt.num{align-items:center}
+.food-body .tip{margin:0 0 12px}
+.rec{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.rec .input{width:auto;height:44px;padding:0 8px}
+.rec .btn{min-height:44px;flex:1}
+.rec .btn.done{background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok);opacity:1}
+.rec-note{margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);font-size:14px;display:flex;justify-content:space-between;gap:12px}
+.rec-note button{flex:none}
+#results>.card{margin-top:12px}
+.pack .total{padding-bottom:12px}
+.pack-basis{margin-top:12px;font-size:14px;color:var(--muted)}
+.pack-basis span{display:inline-block}
+.pack .tip{margin-top:10px}
+.search-tip{margin:8px 4px 0;font-size:13px;color:var(--muted)}
+.search-tip+.cats{padding-top:10px}
 .ask{margin-top:12px;text-align:center}
 .ask .btn{width:100%;white-space:normal;padding:10px 16px}
 .ask p{margin-top:8px}
 .linkish{border:0;background:none;padding:0;color:var(--brand);font-weight:600;text-decoration:underline}
 
+.day-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.day-bar .icon-btn:disabled{opacity:.35;cursor:default}
+.day-pick{position:relative;flex:1;min-width:0;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;line-height:1.25;cursor:pointer}
+.day-pick strong{font-size:18px}
+.day-pick strong::after{content:"";display:inline-block;margin-left:7px;vertical-align:3px;border:5px solid transparent;border-top-color:var(--muted);border-bottom:0}
+.day-back{display:block;margin:-6px auto 10px;padding:4px 8px;font-size:14px}
+.day-pick span{font-size:13px;color:var(--muted)}
+.day-pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.day-pick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.day-pick:focus-within{outline:2px solid var(--brand);outline-offset:-2px}
+.sum-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.sum .total{padding:2px 0 0}
+.sum .total-num{color:var(--ink)}
+.meter{height:10px;margin-top:12px;border-radius:5px;background:var(--brand-soft);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--brand)}
+.meter.over{background:var(--err-bg)}
+.meter.over i{background:var(--err)}
+.meter-text{margin-top:6px;font-size:14px;color:var(--muted)}
+.meter-text.over{color:var(--err);font-weight:600}
+.goal-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.goal-form .input{width:110px;height:44px}
+.eat{margin-top:12px;padding:12px 16px 4px}
+.eat-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:8px;font-size:15px}
+.eat-head h3{font-size:16px}
+.eat-head span{color:var(--muted);font-variant-numeric:tabular-nums}
+.eat-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;border-top:1px solid var(--line);background:transparent;text-align:left}
+.eat-row strong{flex:none;font-variant-numeric:tabular-nums}
+.eat-empty{margin-top:12px;text-align:center;color:var(--muted)}
+.eat-form{padding:4px 0 14px}
+.eat-form .field{margin-top:10px}
+.eat-form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eat-form .btn-row{margin-top:14px}
+.eat-form .btn.drop-it{margin-left:auto;color:var(--err)}
+#handForm{margin-top:12px;padding:6px 16px 16px}
+.day-add{display:flex;gap:8px;margin-top:12px}
+.day-add .btn{flex:1;padding:0 6px}
+.week{margin-top:12px;padding-bottom:8px}
+.week-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.week-top h3{font-size:16px}
+.week-top span{font-size:13px;color:var(--muted)}
+.wk{display:grid;grid-template-columns:76px 1fr 48px;gap:10px;align-items:center;width:calc(100% + 16px);margin:0 -8px;height:40px;padding:0 8px;border:0;border-radius:10px;background:transparent;text-align:left;font-size:14px}
+.wk[aria-current="true"]{background:var(--seg);font-weight:600}
+.wk-bar{position:relative;height:100%;display:flex;align-items:center;font-size:13px;color:var(--muted)}
+.wk-bar i{display:block;height:12px;min-width:2px;border-radius:0 4px 4px 0;background:var(--brand)}
+.wk-bar u{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed var(--muted)}
+.wk-num{text-align:right;font-variant-numeric:tabular-nums}
+.wk-goal{height:20px;cursor:default;font-size:12.5px;color:var(--muted)}
+.wk-goal .wk-bar b{position:absolute;bottom:0;white-space:nowrap;font-weight:400}
+.keep textarea{height:96px;padding:10px 12px;resize:vertical;margin-top:10px}
+.keep .btn-row{margin-top:10px}
+.toast{position:fixed;z-index:5;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.toast button{flex:none;border:0;background:none;padding:4px 0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
 .foot{margin-top:22px;font-size:12.5px;color:var(--muted);text-align:center}
+.foot a{color:inherit}
 
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
@@ -159,6 +239,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
 .field>.key-row{display:flex;gap:8px;margin-bottom:0;font-size:inherit;font-weight:inherit}
 .key-row .input{flex:1;min-width:0}
+.key-info{margin-top:6px}
 details{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
 summary{padding:11px 0;font-weight:600;font-size:14px;cursor:pointer}
 details[open]{padding-bottom:12px}
@@ -179,6 +260,9 @@ details a{color:var(--brand);font-weight:600;font-size:14px}
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.5 2.6a7.6 7.6 0 0 0-2.6 1.5l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 2.6 1.5l.5 2.6h4l.5-2.6a7.6 7.6 0 0 0 2.6-1.5l2.3 1 2-3.4z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M6.5 3.5H17A1.5 1.5 0 0 1 18.5 5v14a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 8.5h6.5M8.5 12h6.5M8.5 15.5h4"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c1.2 4.4 6 6.4 6 11.5a6 6 0 0 1-12 0c0-2.4 1.6-4 2.4-5.6.4 2 1.6 2.4 2 2.4 1.2-2.4.4-5.6 1.6-8.3z"/></symbol>
 </svg>
 
@@ -188,12 +272,14 @@ details a{color:var(--brand);font-weight:600;font-size:14px}
     <button class="icon-btn" id="btnSettings" type="button" aria-label="拍照识别设置" title="拍照识别设置"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="查询方式">
+  <div class="tabs" role="tablist" aria-label="功能">
     <button class="tab" id="tabPhoto" role="tab" type="button" aria-controls="viewPhoto" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>拍照识别</button>
     <button class="tab" id="tabSearch" role="tab" type="button" aria-controls="viewSearch" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>文字搜索</button>
+    <button class="tab" id="tabDiary" role="tab" type="button" aria-controls="viewDiary" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>饮食记录</button>
   </div>
 
   <main>
+    <div class="rec-note" id="recNote" hidden><span id="recNoteText"></span><button class="linkish" id="recNoteOff" type="button">改回今天</button></div>
     <section id="viewPhoto" role="tabpanel" aria-labelledby="tabPhoto">
       <div class="card setup" id="needKey" hidden>
         <h2>拍照识别还差一步</h2>
@@ -235,16 +321,48 @@ details a{color:var(--brand);font-weight:600;font-size:14px}
     <section id="viewSearch" role="tabpanel" aria-labelledby="tabSearch" hidden>
       <div class="search">
         <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="q" type="search" placeholder="如：米饭、两个鸡蛋、减脂鸡腿饭" aria-label="输入食物名" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="60">
+        <input id="q" type="search" placeholder="如：两个鸡蛋、瑞幸拿铁 热" aria-label="输入食物名" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="60">
         <button class="icon-btn ghost" id="qClear" type="button" aria-label="清空" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
+      <p class="search-tip" id="qTip">连锁店：如“瑞幸小黄油拿铁 热 不另外加糖”<br>零食：如“奥利奥 3片”“一包乐事黄瓜味”<br>手里有包装：输入上面的数，如“1849kJ/100g 18g”</p>
       <div class="cats" id="cats" role="group" aria-label="食物分类"></div>
+      <div class="cats brands" id="brands" role="group" aria-label="店名" hidden></div>
       <div id="results"></div>
+    </section>
+
+    <section id="viewDiary" role="tabpanel" aria-labelledby="tabDiary" hidden>
+      <div class="day-bar">
+        <button class="icon-btn" id="dayPrev" type="button" aria-label="前一天"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <label class="day-pick"><strong id="dayName"></strong><span id="dayFull"></span><input id="dayInput" type="date" aria-label="选日期"></label>
+        <button class="icon-btn" id="dayNext" type="button" aria-label="后一天"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+      <button class="linkish day-back" id="dayBack" type="button" hidden>回到今天</button>
+      <p class="msg err" id="diaryMsg" role="alert" hidden></p>
+      <div class="card sum" id="daySum"></div>
+      <div id="dayMeals"></div>
+      <div class="card eat-form" id="handForm" hidden></div>
+      <div class="day-add">
+        <button class="btn primary" id="addSearch" type="button">搜食物加</button>
+        <button class="btn" id="addPhoto" type="button">拍照加</button>
+        <button class="btn" id="addHand" type="button">手动加</button>
+      </div>
+      <div class="card week" id="week"></div>
+      <p class="fine" id="keepTip">记录只存在这个浏览器里，记得隔几天备份一次。</p>
+      <details class="keep" id="keep">
+        <summary>备份和恢复</summary>
+        <p class="fine" style="margin-top:0">换手机、换浏览器，就看不到这里的记录了；清理浏览器或微信的数据，记录也可能没了。苹果手机的 Safari 里，连续 7 天没点过这个网页，记录会被自动清掉。复制一份，粘贴到微信“文件传输助手”或备忘录里留着。</p>
+        <div class="btn-row left"><button class="btn small" id="keepCopy" type="button">复制全部记录</button></div>
+        <textarea class="input" id="keepText" aria-label="备份的文字" placeholder="要恢复时，把以前复制的整段粘贴到这里" autocomplete="off" spellcheck="false"></textarea>
+        <div class="btn-row left"><button class="btn small" id="keepBack" type="button">恢复</button></div>
+        <p class="msg" id="keepMsg" role="status" hidden></p>
+      </details>
     </section>
   </main>
 
-  <footer class="foot">热量都是估算值，仅供参考，不能代替专业的营养或医疗建议。<br>内置数据是常见参考值（每 100 克可食部分），实际会随品牌、做法和用油量变化。</footer>
+  <footer class="foot">热量都是估算值，仅供参考，不能代替专业的营养或医疗建议。<br>内置数据是常见参考值（每 100 克可食部分），实际会随品牌、做法和用油量变化。<br>连锁店的数是 2026 年 12 月查的，展开每一样能看到来源；店里换配方后会不一样。<br>带牌子的零食多数取自 <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a>（网友照包装录入的公开数据，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL</a> 许可使用）。</footer>
 </div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo" type="button">撤销</button><button id="toastGo" type="button">看记录</button></div>
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <div class="dlg">
@@ -267,6 +385,7 @@ details a{color:var(--brand);font-weight:600;font-size:14px}
         <button class="btn" id="keyShow" type="button" aria-pressed="false">显示</button>
       </span>
     </label>
+    <p class="fine key-info" id="keyInfo" hidden></p>
 
     <details id="how">
       <summary>怎么拿到密钥？</summary>
@@ -298,8 +417,11 @@ details a{color:var(--brand);font-weight:600;font-size:14px}
 var Logic = (function () {
   'use strict';
 
-  /* 内置食物库。每行：名称|每100克(毫升)千卡|常用单位(可写多个，用/隔开)|一个单位多少克|别名|ml
-     数值是常见参考值，按可食部分计；带汤的面、家常菜这类随做法变化大，只能当大致参考。 */
+  /* 内置食物库。每行：名称|每100克(毫升)千卡|常用单位(可写多个，用/隔开)|一个单位多少克|别名|ml|要注意的
+     数值是常见参考值，按可食部分计；带汤的面、家常菜这类随做法变化大，只能当大致参考。
+     零食带牌子的写成 2288kJ，是包装营养成分表上每 100 克的千焦（Open Food Facts 上网友照包装录入的，2026 年 12 月查的），
+     读进来时换成千卡；雪糕里直接写千卡的几个牌子来自 2019 年的一篇整理文章。一片和一包轻重不同时，克数也用/隔开，和单位一一对应。
+     “=”开头的行是小类，只有零食分了小类。 */
   var FOOD_RAW = `
 #主食
 米饭|116|碗|150|白米饭,大米饭,白饭,蒸米饭
@@ -402,7 +524,7 @@ var Logic = (function () {
 猪蹄|260|份|100|猪脚,猪手
 猪肝|129|份|100|
 培根|260|片|20|烟熏培根
-火腿肠|212|根|50|王中王
+火腿肠|212|根|50|
 午餐肉|260|片|30|
 腊肠|508|根|50|广式香肠,香肠,广式腊肠
 烤肠|280|根|60|台湾烤肠,烤香肠,热狗肠
@@ -463,6 +585,7 @@ var Logic = (function () {
 酸奶|85|杯/盒/瓶|200|酸牛奶,风味酸奶
 无糖酸奶|65|杯/盒/瓶|200|原味酸奶
 奶酪|328|片|18|芝士,芝士片,起司,干酪
+奶酪棒|210|根|20|芝士棒,儿童奶酪棒
 黄油|720|勺|10|牛油
 淡奶油|335|勺|15|鲜奶油,稀奶油,奶油
 奶粉|478|勺|10|全脂奶粉
@@ -627,14 +750,202 @@ var Logic = (function () {
 米酒|91|碗|200|醪糟,酒酿|ml
 矿泉水|0|瓶|550|水,纯净水,白开水|ml
 #零食甜点
+=薯片膨化
 薯片|548|包|70|
-饼干|433|块|8|
-苏打饼干|408|块|6|梳打饼干
-奥利奥|485|块|11|夹心饼干
-曲奇|510|块|10|曲奇饼干
-威化饼干|530|块|8|威化
-巧克力|550|块|10|牛奶巧克力,黑巧克力,德芙
-士力架|500|条|51|
+锅巴|510|包|70|小米锅巴,花椒锅巴
+爆米花|470|份|60|
+乐事原味薯片|2288kJ|包|70|乐事,乐事薯片,乐事经典原味,lays
+乐事黄瓜味薯片|2259kJ|包|70|
+乐事青柠味薯片|2260kJ|包|75|
+乐事番茄味薯片|2230kJ|包|70|乐事墨西哥鸡汁番茄味
+乐事红烩味薯片|2247kJ|包|70|乐事意大利香浓红烩味
+乐事烧烤味薯片|2311kJ|包|70|乐事德克萨斯烧烤味
+乐事大波浪烤翅味薯片|2147kJ|包|70|乐事大波浪,大波浪薯片
+乐事罐装薯片|2267kJ|罐/桶|104|乐事桶装薯片,乐事无限
+可比克薯片(青瓜味)|2215kJ|包|60|可比克
+品客薯片(原味)|2296kJ|罐/桶|110|品客,pringles
+好友趣薯片(海苔味)|2336kJ|包|75|好友趣
+呀！土豆|2217kJ|包|70|好丽友呀土豆
+好多鱼(烧烤味)|1980kJ|包|33|好丽友好多鱼
+好多鱼(番茄味)|1810kJ|包|33|
+蘑古力|2235kJ|盒|30|好丽友蘑古力
+上好佳鲜虾条|1770kJ|包|40|上好佳,鲜虾条,虾条
+上好佳鲜虾片|2032kJ|包|30|鲜虾片,虾片
+上好佳洋葱圈|1951kJ|包|40|
+上好佳粟米条|2325kJ|包|40|上好佳玉米条,粟米条
+浪味仙|2219kJ|包|30|旺旺浪味仙
+妙脆角|2356kJ|包|30|
+奇多|2350kJ|包|50|奇多玉米棒,cheetos
+多力多滋|2085kJ|包|65|doritos
+盼盼麦香鸡味块|2360kJ|包|55|麦香鸡味块
+盼盼烧烤牛排味块|2386kJ|包|60|牛排味块,烧烤牛排味块
+旺旺仙贝|2017kJ|片/包|6/12|仙贝
+旺旺雪饼|2008kJ|片/包|5.3/10.5|雪饼
+旺旺小小酥|2302kJ|包|60|小小酥
+旺仔小馒头|1634kJ|把|20|旺旺小馒头
+海牌海苔|2029kJ|包|2|海苔,即食海苔,烤海苔
+良品铺子芝麻夹心海苔|1718kJ|包|35|夹心海苔,芝麻夹心海苔,海苔脆
+康师傅香爆脆干脆面|2075kJ|包|40|干脆面,香爆脆
+=饼干糕点
+饼干|433|块/片/个|8|
+苏打饼干|408|块/片/个|6|梳打饼干
+曲奇|510|块/片/个|10|曲奇饼干
+威化饼干|530|块/条/个|8|威化
+蛋卷|525|根|10|香酥蛋卷
+沙琪玛|506|块/个|35|
+蛋黄酥|420|个|55|
+绿豆糕|349|块/个|25|
+月饼|420|个|100|
+麻花|524|根|40|
+蛋白棒|395|根|35|高蛋白棒
+奥利奥|2035kJ|片/包|9.7/116|奥利奥原味,奥利奥饼干,夹心饼干,oreo
+奥利奥草莓味|2063kJ|片/包|9.7/116|
+迷你奥利奥|2054kJ|包|55|mini奥利奥,奥利奥mini
+奥利奥威化|2156kJ|条|12|
+奥利奥巧脆卷|2042kJ|盒|50|巧脆卷
+零糖奥利奥|1915kJ|片|9.7|无糖奥利奥
+趣多多|2045kJ|块/包|10.6/85|趣多多曲奇,趣多多饼干
+趣多多大块曲奇|2125kJ|包|24|
+太平香葱梳打饼干|2036kJ|包|25|太平梳打,太平苏打,太平苏打饼干,香葱苏打饼干
+太平奶盐梳打饼干|1992kJ|包|25|奶盐苏打饼干
+乐之饼干|2107kJ|片/包|3.2/50|乐之,ritz
+康师傅3+2夹心饼干|2095kJ|块/包|10/125|康师傅3+2,3+2饼干,3+2苏打夹心
+康师傅蛋酥卷|2269kJ|盒|108|蛋酥卷
+好吃点核桃饼|2112kJ|片/包|7/108|好吃点,好吃点香脆核桃饼
+好吃点腰果饼|2130kJ|片/包|7/108|
+好吃点高纤粗粮饼|2100kJ|片|7|
+好吃点高纤蔬菜饼|2065kJ|片|7|
+好丽友派|1833kJ|个|34|好丽友,好丽友巧克力派,巧克力派
+好丽友蛋黄派|1887kJ|个|23|蛋黄派
+达利园小面包|1403kJ|个|20|达利园,达利园法式小面包,法式小面包
+达利园软面包|1674kJ|个|18|达利园法式软面包,法式软面包
+盼盼瑞士卷|1676kJ|个|20|瑞士卷
+盼盼手撕面包|1568kJ|个|40|手撕面包
+桃李切片面包|1202kJ|片|45|桃李面包,桃李吐司
+三只松鼠全麦吐司|1023kJ|片|50|
+徐福记沙琪玛|2133kJ|块|30|
+徐福记凤梨酥|1699kJ|块|32|凤梨酥
+友臣肉松饼|1775kJ|个|35|肉松饼
+稻香村枣花酥|1739kJ|块|47|枣花酥
+稻香村绿豆糕|1552kJ|块|30|
+脆脆鲨|2215kJ|条|9|脆脆鲨威化,雀巢脆脆鲨
+丽芝士威化|2066kJ|包|25|丽芝士,纳宝帝,丽芝士纳宝帝威化,奶酪威化
+百奇(巧克力味)|2081kJ|盒|55|pocky,格力高百奇
+百醇(抹茶味)|2083kJ|盒|48|
+百力滋|1977kJ|盒|65|
+丹麦蓝罐曲奇|2162kJ|块|7|蓝罐曲奇
+和情焦糖饼干|2033kJ|块|8|焦糖饼干
+嘉士利早餐饼干|1996kJ|块|5|早餐饼干
+=巧克力
+巧克力|550|块/个/颗|10|牛奶巧克力,黑巧克力
+德芙牛奶巧克力|2287kJ|块/条|14/43|德芙,德芙巧克力,德芙丝滑牛奶巧克力,dove
+德芙黑巧克力|2318kJ|块/条|14/43|
+德芙白巧克力|2361kJ|块/条|14/43|白巧克力
+士力架|2038kJ|条|51|snickers
+M&M's花生巧克力豆|2151kJ|包|37|m豆,mm豆,花生m豆
+M&M's牛奶巧克力豆|1974kJ|包|40|
+麦丽素|2255kJ|包|30|
+脆香米|2190kJ|条|12|
+奇巧威化巧克力|2103kJ|条/包|10.4/41.5|奇巧,雀巢奇巧,kitkat
+费列罗|2506kJ|颗|12.5|费列罗巧克力,费列罗榛果威化,金莎巧克力,ferrero
+健达缤纷乐|2384kJ|条/包|21.5/43|健达,缤纷乐
+健达牛奶巧克力|2352kJ|条|12.5|健达巧克力,kinder
+健达奇趣蛋|2302kJ|个|20|奇趣蛋
+好时巧克力(Kisses)|2092kJ|颗|4.6|好时,好时之吻,kisses
+瑞士莲软心巧克力|2589kJ|颗|12.5|瑞士莲,瑞士莲软心球,lindt
+明治黑巧克力|2397kJ|盒|65|明治巧克力
+=糖果果冻
+硬糖|395|颗/个|4|糖果,水果糖
+奶糖|435|颗/个|6|
+棉花糖|340|颗/个|5|
+口香糖(无糖)|200|粒/片|2|木糖醇,益达,炫迈
+果冻|70|个|80|
+糖葫芦|190|串|90|冰糖葫芦
+大白兔奶糖|1797kJ|颗|5.7|大白兔
+旺仔QQ糖|1318kJ|包|25|qq糖,软糖,橡皮糖
+阿尔卑斯牛奶糖|1784kJ|颗|4|阿尔卑斯,阿尔卑斯硬糖
+彩虹糖|1668kJ|包|45|
+曼妥思|1639kJ|颗/条|2.7/37|曼妥思糖,mentos
+宝路薄荷糖|1700kJ|颗|2|薄荷糖
+不二家棒棒糖|1623kJ|根|10|棒棒糖
+徐福记酥心糖|2222kJ|颗|8|酥心糖
+喜之郎果冻|275kJ|个|20|喜之郎
+喜之郎果肉果冻|286kJ|杯|200|果肉果冻
+喜之郎蒟蒻果冻|456kJ|个|20|蒟蒻果冻,蒟蒻
+CICI果冻爽|308kJ|袋|150|果冻爽,可吸果冻
+溜溜梅梅冻|468kJ|杯|120|梅冻
+=雪糕
+冰淇淋|190|个|80|雪糕,甜筒,冰激凌
+冰棍|70|根|70|冰棒,老冰棍
+可爱多(香草味)|1289kJ|支|67|可爱多甜筒
+可爱多(巧克力味)|1267kJ|支|67|
+梦龙(香草味)|1355kJ|支|64|梦龙雪糕,magnum
+梦龙(松露巧克力味)|1448kJ|支|65|
+梦龙(坚果味)|1452kJ|支|65|
+梦龙(浓郁黑巧克力味)|1360kJ|支|64|
+迷你梦龙|1414kJ|支|43|梦龙mini
+巧乐兹|1591kJ|支|75|巧乐兹雪糕
+巧乐兹巧丝绒|1534kJ|支|70|巧丝绒
+巧乐兹脆筒|1449kJ|支|85|
+伊利苦咖啡雪糕|1084kJ|支|70|苦咖啡雪糕
+伊利布丁雪糕|749kJ|支|75|布丁雪糕,伊利香浓布丁雪糕
+伊利奶提子|751kJ|支|65|奶提子
+蒙牛布丁雪糕|715kJ|支|40|小布丁
+蒙牛红豆绿豆冰棍|642kJ|支|68|绿豆冰棍,红豆冰棍
+哈根达斯(香草味)|1037kJ|杯|86|哈根达斯冰淇淋
+八喜(香草味)|858kJ|杯|90|八喜冰淇淋
+东北大板|162|支|90|大板雪糕
+光明冰砖|167|块|115|冰砖,白雪冰砖
+北冰洋双棒|128|支|90|双棒雪糕
+中街1946(原味)|235|支|80|中街雪糕
+宏宝莱双黄蛋雪糕|199|支|72|双黄蛋雪糕
+五羊甜筒(巧克力味)|262|支|73|五羊雪糕
+=辣条肉干
+辣条|430|包|65|
+鱿鱼丝|325|包|30|手撕鱿鱼丝
+卫龙大面筋|1647kJ|根/包|7.1/65|卫龙,卫龙辣条,大面筋
+卫龙小面筋|1659kJ|包|30|小面筋
+卫龙亲嘴烧|1656kJ|包|9|亲嘴烧
+卫龙魔芋爽|559kJ|包|18|魔芋爽
+卫龙风吃海带|247kJ|包|20|风吃海带
+麻辣王子|1809kJ|包|18|麻辣王子辣条
+劲仔小鱼(麻辣味)|1682kJ|包|12|劲仔,劲仔深海小鱼,小鱼干
+劲仔厚豆干|838kJ|包|20|厚豆干
+有友泡椒凤爪|638kJ|包|70|有友,泡椒凤爪,泡椒鸡爪||骨头不算，按吃进去的肉改克数更准。
+良品铺子虎皮凤爪|823kJ|包|35|虎皮凤爪,虎皮鸡爪||骨头不算，按吃进去的肉改克数更准。
+王小卤鸡爪|759kJ|包|35|王小卤,王小卤凤爪||骨头不算，按吃进去的肉改克数更准。
+周黑鸭鸭脖|812kJ|份|60|周黑鸭||骨头不算，按吃进去的肉改克数更准。
+周黑鸭鸭锁骨|986kJ|份|60|鸭锁骨,周黑鸭锁骨||骨头不算，按吃进去的肉改克数更准。
+双汇王中王|776kJ|根|50|王中王,王中王火腿肠
+双汇玉米热狗肠|849kJ|根|40|玉米热狗肠,玉米肠
+双汇鸡肉火腿肠|781kJ|根|58|鸡肉火腿肠,鸡肉肠
+乡巴佬卤蛋|680kJ|个|33|乡巴佬,乡巴佬鸡蛋
+牛头牌牛肉干|1532kJ|包|50|
+三只松鼠牛肉粒|1587kJ|包|10|牛肉粒
+蒙都风干牛肉|978kJ|包|40|风干牛肉
+百草味猪肉脯|1476kJ|包|11.5|
+袋鼠先生鸡胸肉丸|551kJ|包|60|鸡胸肉丸
+袋鼠先生鸡胸肉肠|428kJ|根|25|鸡胸肉肠,鸡胸肠
+=坚果果干
+芒果干|330|包|60|
+山楂片|355|把|20|山楂条,山楂卷
+果丹皮|355|根|15|
+鱼皮花生|480|把|20|多味花生
+洽洽香瓜子|2638kJ|把|20|洽洽,洽洽瓜子,洽洽原香瓜子||按剥出来的瓜子仁算克数。
+洽洽焦糖瓜子|2642kJ|把|20|焦糖瓜子||按剥出来的瓜子仁算克数。
+洽洽每日坚果|2349kJ|包|23|洽洽小黄袋
+三只松鼠每日坚果|2725kJ|包|25|
+良品铺子每日坚果|2217kJ|包|25|
+三只松鼠碧根果|2963kJ|把|20|碧根果||按剥出来的果仁算克数。
+良品铺子夏威夷果|2712kJ|把|20|夏威夷果||按剥出来的果仁算克数。
+三只松鼠甘栗仁|793kJ|包|100|甘栗仁
+三只松鼠西梅干|1111kJ|包|70|西梅干
+良品铺子红薯干|1359kJ|包|40|红薯干,地瓜干
+良品铺子脆冬枣|2188kJ|把|20|脆冬枣,冬枣脆
+百草味香蕉片|2291kJ|把|20|香蕉片
+甘源蟹黄味蚕豆|2202kJ|把|20|甘源,蟹黄蚕豆
+黄飞红麻辣花生|2583kJ|把|20|黄飞红,麻辣花生
+=甜点
 蛋糕|350|块|100|奶油蛋糕,生日蛋糕
 芝士蛋糕|330|块|100|乳酪蛋糕
 提拉米苏|320|块|100|
@@ -642,34 +953,20 @@ var Logic = (function () {
 甜甜圈|420|个|60|
 泡芙|340|个|40|
 马卡龙|420|个|15|
-月饼|420|个|100|
-沙琪玛|506|块|35|
-蛋黄酥|420|个|55|
-绿豆糕|349|块|25|
-麻花|524|根|40|
-辣条|430|包|65|大面筋
-果冻|70|个|80|
-硬糖|395|颗|4|糖果,水果糖
-奶糖|435|颗|6|大白兔
-冰淇淋|190|个|80|雪糕,甜筒,冰激凌
-冰棍|70|根|70|冰棒,老冰棍
-爆米花|470|份|60|
-糖葫芦|190|串|90|冰糖葫芦
 双皮奶|120|碗|200|
 龟苓膏|45|碗|200|
-芒果干|330|包|60|
 #快餐小吃
-汉堡|250|个|210|汉堡包,鸡腿堡,香辣鸡腿堡,巨无霸,牛肉汉堡
+汉堡|250|个|210|汉堡包,鸡腿堡,香辣鸡腿堡,牛肉汉堡
 薯条|310|份|110|炸薯条
-炸鸡|260|块|100|原味鸡,炸鸡块,炸鸡腿,吮指原味鸡,韩式炸鸡
+炸鸡|260|块|100|炸鸡块,炸鸡腿,韩式炸鸡
 鸡米花|300|份|100|
-鸡块|270|块|18|麦乐鸡,上校鸡块
+鸡块|270|块|18|
 奥尔良烤翅|240|块|42|烤鸡翅,烤翅
 鸡排|290|块|180|炸鸡排,大鸡排
-鸡肉卷|240|个|200|老北京鸡肉卷
+鸡肉卷|240|个|200|
 披萨|266|片/块|100|比萨,pizza
 薯饼|265|块|55|
-苹果派|290|个|80|香芋派,菠萝派,派
+苹果派|290|个|80|派
 热狗|270|个|100|
 麻辣烫|95|碗|500|冒菜
 麻辣香锅|175|份|400|香锅
@@ -781,23 +1078,644 @@ var Logic = (function () {
 早餐：紫薯+鸡蛋+牛奶||紫薯 120 + 鸡蛋 50 + 牛奶(全脂) 250|份/套
 `;
 
+  /* 连锁店的品（2026 年 12 月查的）。几种行：
+     #分类
+     @店名|别名|单位|甜度|加料|来源|说明|搜这家店时一起找的店
+     *单位            从这一行往下改用这个单位
+     品名|别名|规格和千卡|甜度|来源|说明
+     规格写成“冰大杯 268,热大杯 370”，不分冷热、大小的只写一个数，第一个是默认选中的；“大杯 20-180”是从最不甜到最甜的范围。
+     甜度写 * 就用这家店的。后面的数：带 + 或 - 的是在规格的数上再加减（按杯型不同的用 / 隔开），带 % 的是占上面那个范围的多少，
+     只有数的就是选那个甜度时的千卡；名字后面带 ! 的默认选中，都没带就选第一个。
+     来源：官 = 官方公布，博 = 小红书博主整理，网 = 网上整理，估 = 没查到、按同类估的。品自己没写就用店的。 */
+  var SHOP_RAW = `
+#咖啡店
+@瑞幸|瑞幸咖啡,luckin,小蓝杯|杯|不另外加糖 +0,微甜 +15,少少甜 +30,少甜 +45,标准甜 +60||博|甜度按一泵糖浆约 15 千卡算。拿铁类点“去冰”一般会多补奶，大杯大约多 136 千卡。
+小黄油拿铁|首创小黄油拿铁,黄油拿铁|冰大杯 268,热大杯 370,冰特大杯 413,热特大杯 515|*
+生椰拿铁|首创生椰拿铁|冰大杯 149,热大杯 257,冰特大杯 238,热特大杯 331|*
+拿铁|经典拿铁,原味拿铁|冰大杯 148,热大杯 243,冰特大杯 232,热特大杯 314|*
+标准美式|美式,美式咖啡|冰大杯 11,热大杯 11,冰特大杯 18,热特大杯 18|*
+加浓美式||冰大杯 14,热大杯 14,冰特大杯 19,热特大杯 19|*
+小黄油美式|黄油美式|冰大杯 180,热大杯 180,冰特大杯 257,热特大杯 257|*
+丝绒拿铁||冰大杯 260,热大杯 348,冰特大杯 417,热特大杯 506|*
+马斯卡彭生酪拿铁|生酪拿铁|冰大杯 263,热大杯 365,冰特大杯 406,热特大杯 511|*
+生椰丝绒拿铁||冰大杯 271,热大杯 393,冰特大杯 423,热特大杯 545|*
+香草丝绒拿铁||冰大杯 293,热大杯 371,冰特大杯 439,热特大杯 549|*
+香草拿铁||冰大杯 155,热大杯 217,冰特大杯 237,热特大杯 285|*
+焦糖玛奇朵||冰大杯 220,热大杯 285,冰特大杯 301,热特大杯 353|*
+燕麦拿铁|燕麦奶拿铁|冰大杯 122,热大杯 239,冰特大杯 180,热特大杯 297|*
+精萃澳瑞白|澳瑞白,澳白|冰大杯 178,热大杯 225,冰特大杯 260,热特大杯 293|*
+茉莉花香拿铁|茉莉拿铁|冰大杯 73,热大杯 161,冰特大杯 95,热特大杯 219|*
+疯狂红茶拿铁|红茶拿铁|冰大杯 73,热大杯 161,冰特大杯 95,热特大杯 219|*
+褚橙拿铁||冰大杯 298,热大杯 392,冰特大杯 447,热特大杯 535|*
+雪酪拿铁||冰大杯 286,热大杯 388,冰特大杯 375,热特大杯 457|*
+咸乳茶拿铁||冰大杯 195,热大杯 263,冰特大杯 229,热特大杯 331|*
+卡布奇诺||热大杯 162,热特大杯 230|*
+茉莉花香美式|茉莉美式|冰大杯 15,热大杯 15,冰特大杯 20,热特大杯 20|*
+大橘美式||冰大杯 122,热大杯 122,冰特大杯 160|*
+酸角美式||冰大杯 125,热大杯 125,冰特大杯 176,热特大杯 176|*
+奶皮子拿铁||冰大杯 218|*
+绿豆沙沙拿铁|绿豆拿铁|冰大杯 192|*
+桂花米酿拿铁||大杯 198|*
+椰云拿铁||大杯 200|*
+厚乳拿铁||大杯 230|||各处写 204–259 千卡，取的中间值。
+小黄油奶茶||大杯 213|*
+大西瓜茉莉冰奶|西瓜茉莉冰奶|冰大杯 146|*
+小青桔茉莉冰奶||冰大杯 222|*
+紫葡萄茉莉冰奶|葡萄茉莉冰奶|冰大杯 241|*
+Hello苹果茉莉|苹果茉莉|冰大杯 173|*
+生椰杨枝甘露|杨枝甘露|大杯 281|*
+羽衣轻体果蔬茶|羽衣甘蓝果蔬茶|大杯 94|*
+陨石拿铁||冰大杯 250||网|按少少甜算的。
+摩卡||冰大杯 222||网
+橙C美式|橙美式|冰大杯 122|*|网
+柚C美式|柚美式|冰大杯 137,冰超大杯 170|*|网
+苹果C美式|苹果美式|冰大杯 131||网
+柠C美式|鲜切柠C美式,柠檬美式|冰大杯 112||网
+柠C气泡美式||冰大杯 83||网
+百香果C美式|百香果美式|冰大杯 166||网
+椰青冰萃美式|椰青美式|冰大杯 95|*|网
+葡萄冰萃美式|葡萄美式|冰大杯 130||网
+乳酸菌美式||冰大杯 106||网
+99%可可黑巧拿铁|可可黑巧拿铁,黑巧拿铁|大杯 393||网
+咸芝士豆乳拿铁|豆乳拿铁|大杯 324||网
+泰奶鸳鸯拿铁|鸳鸯拿铁|大杯 365||网
+轻椰茉莉拿铁||大杯 120||网
+抹茶拿铁||大杯 260||网
+抹茶丝绒拿铁||大杯 210||网
+雪酪芝士抹茶||大杯 366||网
+经典泰奶|泰奶|大杯 330||网
+咸芝士豆乳茶|豆乳茶|大杯 258||网|各处写 240–275 千卡，取的中间值。
+鲜萃轻轻茉莉|轻轻茉莉|热大杯 95||网|按少甜算的。
+鲜萃轻轻龙井|轻轻龙井|大杯 120||网
+手打鲜切柠檬茶|鲜切柠檬茶,柠檬茶|冰超大杯 170||网
+葡萄鲜切柠檬茶||冰超大杯 206||网
+小青桔C冰茶||冰大杯 113||网
+苹果C冰茶||冰大杯 130||网
+葡萄冰茶||冰大杯 115||网
+轻咖椰子水|椰子水|冰超大杯 88||网|按标准甜算的。
+杨梅瑞纳冰|冰镇杨梅瑞纳冰,瑞纳冰|大杯 320||网
+高蛋白椰蓝酸奶饮||大杯 400||网
+高蛋白莓果酸奶饮||大杯 383||网|网上写 345–420 千卡，取的中间值。
+@库迪|库迪咖啡,cotti|杯|不额外加糖 +0,1/4糖 +6,半糖 +12,全糖 +23||网|
+拿铁|经典拿铁|大杯 140|*
+生椰拿铁||冰大杯 160,热大杯 260|*|估|照瑞幸同款估的。
+美式|铂金精品美式,美式咖啡|大杯 10|*
+燕麦拿铁|纯萃燕麦拿铁|热大杯 200|*
+茉莉花香拿铁|茉莉拿铁|冰大杯 141|*
+小黄油美式|黄油美式|冰大杯 205|*
+橙C美式|橙美式|冰大杯 30|*
+双柚美式|柚子美式|冰大杯 94|*
+超燃椰青美式|椰青美式|冰大杯 95|*
+精萃澳白|澳白|大杯 165|*
+杨枝甘露拿铁||冰大杯 231,冰中杯 190,冰超大杯 299|*|博
+太妃榛果拿铁|榛果拿铁|冰大杯 286|*|博
+黑巧摩卡|摩卡|冰大杯 298|*|博
+黑巧牛乳||大杯 312||博
+月下金桂拿铁|桂花拿铁|大杯 252|*
+超神南瓜燕麦拿铁|南瓜燕麦拿铁,南瓜拿铁|大杯 193|*
+生酪茉莉拿铁|潘帕斯蓝生酪茉莉拿铁|大杯 266|||网上写 150–266 千卡，取的高的。
+菠萝轻椰水||大杯 177
+桃桃气泡水||大杯 120
+宝石葡萄冰茶|葡萄冰茶|大杯 175
+椰青茉莉冰茶|超燃椰青茉莉冰茶|大杯 60
+芝此青绿||大杯 280
+@星巴克|starbucks,星爸爸,星巴克咖啡|杯|不加糖浆 +0,1 泵糖浆 +20,2 泵糖浆 +40,3 泵糖浆 +60,4 泵糖浆 +80|奶油顶 +80|网|多数是几年前公布的数，用的全脂奶；中杯、超大杯按容量推算。
+拿铁|拿铁咖啡|热大杯 220,热中杯 165,热超大杯 275,冰大杯 150,冰中杯 113,冰超大杯 188|*
+拿铁(脱脂奶)|脱脂拿铁|热大杯 130,热中杯 98,热超大杯 163|*
+燕麦拿铁|燕麦奶拿铁|大杯 177|*
+美式|美式咖啡|大杯 15,中杯 11,超大杯 19|*
+馥芮白|澳白,flatwhite|大杯 185|*
+卡布奇诺||热大杯 150|*|估|按比拿铁少些奶估的。
+风味拿铁|香草拿铁,榛果拿铁,焦糖拿铁|热大杯 290,热中杯 218,热超大杯 363|||已经含糖浆。
+焦糖玛奇朵||热大杯 270,热中杯 203,热超大杯 338,冰大杯 260,冰中杯 195,冰超大杯 325|||已经含糖浆。
+焦糖玛奇朵(脱脂奶)|脱脂焦糖玛奇朵|热大杯 190|||已经含糖浆。
+抹茶拿铁||热大杯 280,热中杯 210,热超大杯 350|||已经含糖。
+抹茶拿铁(脱脂奶)|脱脂抹茶拿铁|热大杯 190|||已经含糖。
+摩卡||热大杯 360||估|按国外公布的数估的，已经含巧克力酱和奶油。
+冷萃冰咖啡|冷萃|冰大杯 20|*
+咖啡星冰乐|星冰乐|大杯 240|||不含奶油，要加奶油就点上“奶油顶”。
+开心果软酪拿铁||大杯 456
+黑猫可可拿铁|可可拿铁|冰大杯 400
+软酪美式||大杯 290
+高蛋白馥芮白PRO|高蛋白馥芮白|大杯 250
+奶皮子风味咸奶茶|奶皮子咸奶茶|大杯 450
+@麦咖啡|mccafe|杯|||官|2026 年 12 月 22 日在麦当劳官网的营养计算器上查的。
+奶铁|拿铁,奶铁咖啡|冰中杯 148,冰小杯 86,冰大杯 162,热中杯 186,热小杯 134,热大杯 249
+燕麦奶铁|燕麦拿铁|冰中杯 132,冰小杯 77,冰大杯 145,热中杯 167,热小杯 120,热大杯 222
+美式|美式咖啡|大杯 14,小杯 10
+焦糖玛奇朵||冰 148,热 167
+卡布奇诺||中杯 167,大杯 223
+浓浓抹茶牛奶|抹茶牛奶,抹茶拿铁|冰中杯 196,冰大杯 240,热中杯 238,热大杯 333
+浓浓黑巧|热巧克力,黑巧牛奶|冰中杯 135,冰大杯 147,热中杯 176,热大杯 240
+浓浓燕麦黑巧|燕麦黑巧|冰中杯 120,冰大杯 131,热中杯 157,热大杯 213
+牛奶||小杯 147
+燕麦奶||小杯 131
+浓浓抹茶雪冰|抹茶雪冰|中杯 289,大杯 339
+浓浓黑巧雪冰|黑巧雪冰|中杯 359,大杯 444
+抹茶阿芙佳朵||147
+咖啡阿芙佳朵|阿芙佳朵|139
+@幸运咖|luckycup,幸运咖啡|杯|不加糖 +0,半糖 +38,全糖 +75||网|
+美式|经典美式,美式咖啡|大杯 6
+椰椰拿铁|生椰拿铁|大杯 200|*
+草莓冰拿铁|草莓拿铁|冰大杯 210
+香柠美式|大圣桶香柠美式|大桶 30
+葡萄美式|大圣桶葡萄美式|大桶 160
+@Manner|manner咖啡,manner coffee|杯|||网|
+美式|美式咖啡|大杯 3
+拿铁||冰大杯 140,热大杯 200||估|没查到公开的数，按 355 毫升的杯子装全脂奶估的。
+黄油SOE拿铁|黄油拿铁,soe拿铁|热大杯 250
+@肯悦咖啡|肯悦,kcoffee|杯|||网|
+美式|浓萃美式,美式咖啡|5
+苹果气泡美式||30
+爆汁三柠气泡美式|三柠气泡美式|30
+#奶茶店
+@霸王茶姬|茶姬,chagee|杯|不另外加糖 +0,微糖 +64/+79,少糖 +77/+91,标准糖! +81/+97||网|伯牙绝弦中杯不另外加糖 130 千卡是官方公布的，其余是网上的热量计算器给的；多数大杯和加糖的数是照伯牙绝弦推算的。
+伯牙绝弦||冰大杯 171,冰中杯 130,热大杯 167,热中杯 145|*
+花田乌龙||大杯 163,中杯 124|*
+桂馥兰香||大杯 118,中杯 90|*
+青沫观音||大杯 137,中杯 104|*
+寻香山茶||大杯 122,中杯 93|*
+青青糯山||大杯 123,中杯 106|*
+白雾红尘||大杯 158,中杯 108|*
+醒时春山||大杯 178,中杯 135|*
+山野栀子||大杯 188,中杯 143|*
+晴山云岫||大杯 149,中杯 113|*
+玉山兰音||大杯 142,中杯 108|*
+万里木兰||大杯 187,中杯 142|*
+夏梦玫珑||大杯 101,中杯 77|*
+一骑红尘||大杯 166,中杯 126|*
+万象春和||大杯 183,中杯 139|*
+金丝小种||大杯 172,中杯 131|*
+万山红||大杯 178,中杯 135|*
+去云南玫瑰普洱|玫瑰普洱|大杯 145,中杯 110|*
+轻因伯牙绝弦||大杯 135,中杯 103|*
+粉芭乐||大杯 120,中杯 91|*
+金芒杨枝甘露|杨枝甘露|大杯 258,中杯 196|*
+泰奶茶拿铁|泰奶|中杯|不另外加糖 189,标准糖! 285
+凤梨摇摇沙||中杯|微糖 133,少糖 136,标准糖! 146
+青梅摇摇沙||中杯|微糖 142,少糖 166,标准糖! 178
+橙柚康普||中杯|不另外加糖 78,标准糖! 171
+焦糖大红袍冰川|大红袍冰川|567
+奥利奥柑普茶冰川|柑普茶冰川|570
+@喜茶|heytea|杯|不另外加糖 0%,少少少甜 33%,少少甜 67%,少甜! 100%|芝士 +181,黑波波 +163,芋泥 +94|网|“少甜”是店里推荐的默认甜度。网上写的是一个范围，中间两档是按比例推算的。
+多肉葡萄||159-216|*
+轻芝多肉葡萄|芝士多肉葡萄,芝芝多肉葡萄|234-302|*
+多肉桃李||113-179|*
+多肉芒芒||185-245|*
+芝芝多肉杨梅|多肉杨梅|347-409|*
+爆汁杨梅||166-226|*
+轻芝杨梅||237-294|*
+酷黑莓桑||152-209|*
+满杯红柚||171-230|*
+芒芒甘露||283-348|*
+超多肉芒芒甘露||298-363|*
+椰椰芒芒||297-362|*
+芒椰糯米饭||308-413|*
+清爽芭乐提||166-247|*
+清爽芭乐葡||177-243|*
+雪毫茉王芭乐||208-257|*
+奇兰粉芭乐||242-294|*
+奇兰芭乐莲雾||224-271|*
+奇兰苹果杏||141-181|*
+喜柿多多||184-239|*
+烤焦糖苹果||冰 204-288,热 204-286|*
+去火纤体瓶|纤体瓶|139-167|*
+羽衣纤体瓶PLUS|羽衣纤体瓶|226-267|*
+绿妍轻柠茶|绿妍柠茶|超大杯 190-247|*
+鸭喜香轻柠茶|鸭屎香轻柠茶,鸭屎香柠茶|超大杯 189-247|*
+九窨茉王轻乳||冰 119-207,热 119-195|*
+山青乌龙轻乳||冰 130-215,热 130-209|*
+白露栀子轻乳||135-238|*
+碎银子轻乳||102-216|*
+小奶茉||冰 198-253,热 212-240|*
+英红牛乳茶||265-343|*
+嫣红牛乳茶||冰 284-357,热 283-316|*
+碎银子牛乳茶||冰 294-358,热 325-353|*
+荞麦龙井牛乳茶||211-254|*
+雪毫茉王牛乳茶||178-249|*
+龙井糯糯||376-414|*
+英红糯糯||428-446|*
+碎银子糯糯||冰 429-461,热 428-446|*
+碎银子黑糖波波||冰 386-417,热 392-424|*
+烤黑糖波波牛乳茶|黑糖波波牛乳茶,黑糖波波,烤黑糖波波牛乳|410
+芋泥波波牛乳茶|芋泥波波|冰 523-534,热 548|*
+香草籽波波牛乳茶||470-525|*
+手打米糯糯牛乳茶|米糯糯牛乳茶|冰 499-556,热 516-534|*
+咸酪闽东丹红||冰 203-333,热 269-333|*
+咸酪龙井||309-361|*
+咸酪碎银子||冰 321-362,热 338-373|*
+咸酪厚抹|咸酪抹茶|冰 368-472,热 384-415|*
+芝芝抹茶||冰 350-413,热 359-388|*
+三倍厚抹||冰 388-453,热 390-426|*
+茶坊苦抹(清)|苦抹清|298-348|*
+茶坊苦抹(浓)|苦抹浓|330-398|*
+半融生巧||冰 326-405,热 308-366|*
+提拉米苏英红||冰 375-426,热 405-436|*
+提拉米苏浓巧||冰 463-546,热 506-541|*
+西多士波波港奶|波波港奶|322-378|*
+纯绿妍茶后|绿妍茶后,纯绿妍|72-129|*
+芝芝绿妍茶后|芝芝绿妍|135-246|*
+@蜜雪冰城|蜜雪,雪王,mixue|杯|不加糖 0%,三分糖 18.75%,五分糖 40.625%,七分糖 62.5%,正常糖! 100%|珍珠 +49,芋圆 +58,椰果 +22|网|冰鲜柠檬水以外的品，中间几档甜度是按比例推算的。
+冰鲜柠檬水|柠檬水|大杯 20-180|*
+珍珠奶茶||342
+蜜桃四季春|蜜桃四季春茶|大杯 175-273|*
+棒打鲜橙||大杯 123|||按不加糖算的，加糖会高很多。
+满杯百香果|百香果茶|214
+芋圆葡萄||310
+草莓啵啵||240
+杨枝甘露||287
+桃喜芒芒||166
+荔枝椰椰||中杯 235|||按正常糖算的。
+茉莉奶绿|奶绿|110-183|*
+薄荷奶绿||180
+四季春轻乳茶||111|||按不加糖算的。
+龙井轻乳茶||110|||按不加糖算的。
+芝士奶盖四季春|芝士奶盖|272|||按三分糖算的，网上写 239–306 千卡。
+厚芋泥奶茶|厚芋泥珍珠奶茶|448|||含珍珠。
+黑糖珍珠奶茶|黑糖珍珠鲜牛乳|450
+茉莉绿茶||16-119|*
+高山四季春茶|四季春茶|0
+柠檬绿茶||10
+柠檬红茶|柠檬红茶霸气桶|10
+香柠蓝莓霸气桶|香柠蓝莓|大桶 100
+羽衣甘蓝香柠||90
+美式|经典美式,美式咖啡|16
+雪王雪顶咖啡|雪顶咖啡|370|||按全糖算的。
+龙井拿铁||中杯 152-271|*
+*个
+新鲜冰淇淋|冰淇淋,冰激凌,甜筒|189
+抹茶冰淇淋||268
+香芋冰淇淋||183
+双旋冰淇淋|双拼冰淇淋|181
+*份
+脆皮大圣代|大圣代|470|||网上写 434–503 千卡，取的中间值。
+奥利奥圣代|圣代|415
+@古茗|goodme|杯|不另外加糖 +0,三分糖 +30,五分糖 +70,七分糖! +110,十分糖 +150|珍珠 +70,布蕾 +50,青团 +90|网|
+古茗奶茶|珍珠奶茶,奶茶|大杯 320|*||含免费的珍珠。
+大叔奶茶||中杯 205|*|博
+古茗奶绿|奶绿|385||博
+布蕾脆脆奶芙|奶芙|中杯 560|||按去冰、五分甜算的。
+云岭茉莉||大杯 145|||按五分甜算的。
+千里暮山红||大杯 200|||按三分甜算的。
+桃胶木薯炖奶|木薯炖奶|中杯 460|||不另外加糖就有这么多。
+超A芝士葡萄|芝士葡萄|大杯 307||博|按沙冰、不另外加糖算的，其中奶盖占 165 千卡。
+杨枝甘露椰奶|杨枝甘露|227||博
+生椰抹茶麻薯|抹茶麻薯|414|||网上写 380–447 千卡，取的中间值。
+三重抹茶慕斯||450
+抹茶四季春||329
+云深幽兰||400
+桂花酒酿小丸子|酒酿小丸子|365
+西瓜椰椰||300
+冰摇大瓜椰|大瓜椰|230
+桃桃冰冰李||263
+苹果杨桃油柑||83
+百香双重奏||105||博
+轻体果蔬瓶||140
+树番茄维C果蔬瓶|树番茄果蔬瓶|169
+松语乌龙||5||博|没加奶的纯茶。
+曲香茉莉||26||博|没加奶的纯茶。
+鲜奶拿铁|拿铁|200
+生椰拿铁||400
+马上有米拿铁||245
+苦尽柑来拿铁||400
+猫山王榴莲拿铁|榴莲拿铁|230
+咸奶油美式||160
+苹果油柑美式||116
+冰咖小黄柠||113
+美式咖啡|美式|5
+@茶百道|chapanda|杯|||网|
+豆乳玉麒麟||大杯 510|||按全糖算的。
+杨枝甘露||大杯 380|||按全糖算的，含西柚和西米。
+茉莉奶绿|奶绿|275|||网上写 250–300 千卡，取的中间值。
+奥利奥奶茶||488||博
+超级桃桃杯|桃桃杯|391||博
+超级大瓜||246||博
+超级杯水果茶|水果茶|570||博
+黄金椰椰乌龙||268||博
+一抹生椰麻薯|生椰麻薯|中杯 310
+清凉薄荷冰奶|薄荷冰奶|大杯 280|||按 5 分糖算的。
+蜜桃冰奶||中杯 180
+生椰拿铁|生椰拿铁清爽版|145||博|按不额外加糖算的。
+鲜果橙C拿铁|橙C拿铁|180||博|按不额外加糖算的。
+开心果云顶拿铁|开心果拿铁|282||博
+开心果香椰美式||147||博|按 7 分糖算的。
+鲜果橙C美式|橙C美式|113||博|按不额外加糖算的。
+瑰夏凤梨流沙美式||95
+美式|美式咖啡|10||博
+@沪上阿姨||杯|||博|没写别的就是按中杯、不另外加糖算的。
+五黑山药小丸子牛乳茶|五黑牛乳茶|中杯 290,大杯 385
+浅浅清茉轻乳茶|清茉轻乳茶|中杯 95
+仙仙青提柠檬茶|青提柠檬茶|中杯 96
+青橘鲜打柠檬水|青橘柠檬水|中杯 125
+红茶柠檬冰茶||中杯 28
+鲜爽茉莉花茶|茉莉花茶|中杯 35
+鲜打柠檬美式|柠檬美式|中杯 50
+经典美式|美式,美式咖啡|中杯 5
+多料奶茶吨吨桶|吨吨桶|1 升桶 603
+好大一桶水果茶|水果茶|1 升桶 366
+五红元气慢养瓶|五红慢养瓶|301
+五黑焕发慢养瓶|五黑慢养瓶|272
+血糯米奶茶||240||网|网上没写杯型和甜度。
+QQ桃桃奶绿|桃桃奶绿|300||网|网上没写杯型和甜度。
+香蕉冰奶|不蕉不躁|200||网|网上没写杯型和甜度。
+抹掉蕉绿|千目抹茶香蕉|225||网|网上没写杯型和甜度。
+春山寻桂||154||网|网上没写杯型和甜度。
+冰蓝海盐冰奶||大桶 210||网|按五分糖算的。
+@一点点|1点点,1點點,一點點|杯|不另外加糖 +0,三分糖! +51,五分糖 +85,七分糖 +120,全糖 +170|珍珠 +80,波霸 +80,椰果 +45,仙草 +50,布丁 +67,红豆 +80,燕麦 +80,茶冻 +35|网|没有甜度可选的，是网上没写清楚按什么杯型和甜度算的。
+奶茶|一点点奶茶|250
+珍珠奶茶||280|||已经含珍珠。
+波霸奶茶||280|||已经含波霸。
+椰果奶茶||260|||已经含椰果。
+布丁奶茶||320|||已经含布丁。
+焦糖奶茶||280
+乌龙奶茶||230
+抹茶奶茶||350
+奶绿|茉莉奶绿|220
+波霸奶绿||250|||已经含波霸。
+四季奶青|奶青|200
+甜橙奶绿||冰中杯 265,冰大杯 369|*|博
+藏青盐咸奶绿|咸奶绿|230
+薄荷奶绿||295|||网上写 240–350 千卡，取的中间值。
+米麻薯草莓奶绿|草莓奶绿|大杯 517|||按三分糖算的。
+QQ美莓奶茶||大杯 360|||按三分糖算的。
+黑糖粉粿奶乌|粉粿奶乌|中杯 210,大杯 242|*|博|按换牛乳算的，不换的话中杯 262、大杯 335。
+阿华田||350
+阿华田拿铁||410||博
+可可芭蕾||大杯 500|||按三分糖、加奶霜算的。
+牛乳红茶|a2牛乳红茶|220
+红茶拿铁||180
+乌龙拿铁||170
+抹茶拿铁||200
+红茶玛奇朵||250
+乌龙玛奇朵||220
+特浓抹茶奶茶玛奇朵|抹茶玛奇朵|366
+冰淇淋红茶||300
+仙草奶冻||200
+观音柠檬奶茶||260
+奇韵观音||150
+百香芒芒绿||260
+百香三重奏||180
+葡萄柚绿||180
+养乐多绿||200
+翡翠柠檬||120
+金桔柠檬||130
+草莓森林||228
+苹果茉莉绿||80
+杨枝甘露||250
+四季春茶|四季春|10
+茉莉绿茶||5
+@CoCo|coco都可,都可coco|杯||珍珠 +55,西米 +60,奶霜 +90|网|
+珍珠奶茶||中杯 510,大杯 670|||按全糖算的，是国外门店公布的数，已经含珍珠。
+奶茶|coco奶茶|中杯 345,大杯 469|||按全糖算的，是国外门店公布的数。
+奶茶(鲜奶版)|鲜奶奶茶|中杯 167||博|按不加糖算的。
+奶茶三兄弟|三兄弟|大杯 622
+双倍鲜芋奶绿|鲜芋奶绿,鲜芋牛奶|中杯 432
+双倍鲜芋雪冰|鲜芋雪冰|432
+茉香奶绿|奶绿|375|||网上写 214–535 千卡，差得很多，取的中间值。
+莓莓双响炮|双响炮|大杯 550||博|按不加糖算的，换牛乳约 506。
+@奈雪的茶|奈雪,nayuki|杯|||网|
+霸气橙子||150|||按 0 卡糖算的。
+霸气西柚||150|||按 0 卡糖算的。
+霸气玫瑰草莓覆盆子|霸气草莓|113|||按 0 卡糖算的。
+霸气芝士葡萄(去芝士)|霸气葡萄|190|||按去掉芝士、0 卡糖算的。
+霸气西瓜冰|霸气西瓜|112
+瘦瘦小绿瓶|小绿瓶|175
+透润小粉瓶|小粉瓶|155
+老盐黄皮小黄瓶|小黄瓶|75
+Gelato芭乐冰奶|芭乐冰奶|350
+Gelato香水椰|香水椰|237
+浓抹芭乐果昔|芭乐果昔|227
+香柠芭乐冰茶||84
+茉莉初雪||5|||没加奶的纯茶。
+@茶颜悦色|茶颜|杯|||网|按标准糖算的。
+幽兰拿铁||393
+声声乌龙||356
+桂花弄||322
+筝筝纸鸢||417
+三季虫||404
+人间烟火||365
+抹茶菩提|抹茶菩提2.0|380
+@茉莉奶白|mollytea|杯|||网|
+茉莉奶油芭乐||350||博|按不加糖算的。
+雪绒芝士抹茶牛乳||热 355||博|按不加糖算的。
+薄巧碎碎奶昔||325||博
+薄巧奶芙||303||博
+茉莉可可||268||博
+白兰||220
+甜菜莓莓冰奶||200
+针王葡萄||160
+白兰与树番茄||120
+粉红苹果茉莉椰||91
+@书亦烧仙草|书亦|杯|||网|
+招牌烧仙草|烧仙草|中杯 400||估|没查到公开的数，按常见用料估的。
+一桶大爆有料烧仙草|大桶烧仙草|大桶 500
+抹茶布蕾蛋糕珍珠||390
+百香凤梨||351
+金菠萝茉莉||338
+@益禾堂||杯|||网|
+益禾烤奶|烤奶|中杯 330||估|没查到公开的数，按同类奶茶估的。
+西瓜甘露小汤圆||280
+抹茶摇摇冻||220
+薄荷气泡柠||60
+@爷爷不泡茶||杯|||博|
+兰香青柠||200
+咸宁桂花||93
+#饭店
+@麦当劳|麦记,麦麦,金拱门,m记,mcdonalds,mcdonald|个|||官|2026 年 12 月 22 日在麦当劳官网的营养计算器上查的。|麦咖啡
+巨无霸||513
+麦辣鸡腿汉堡|麦辣鸡腿堡|485
+板烧鸡腿堡|板烧|391
+麦香鸡||370
+麦香鱼||325
+汉堡包||248
+吉士汉堡包|吉士汉堡|294
+双层吉士汉堡|双吉|429
+不素之霸双层牛堡|不素之霸|493
+双层深海鳕鱼堡|鳕鱼堡|485
+培根安格斯厚牛堡||707
+芝士安格斯厚牛堡|安格斯厚牛堡|696
+培根蔬萃双层牛堡||442
+*份
+薯条||中份 289,迷你 106,小份 210,大份 379
+脆脆薯条||279
+麦乐鸡|麦乐鸡块|5 块 213
+麦辣鸡翅|辣翅|224|||官网上的一份，没写几块。
+薄皮焦香V翅|v翅|192
+那么大鸡排|大鸡排,鸡排|385
+玉米杯||小杯 53,大杯 87
+苹果片||32
+*个
+圆筒冰淇淋|冰淇淋,冰激凌,甜筒,圆筒|93
+香芋派||232
+菠萝派||221
+*杯
+奥利奥麦旋风|麦旋风|266
+草莓麦旋风||295
+朱古力新地|巧克力新地,新地,圣代|282
+草莓新地|草莓圣代|245
+迷你朱古力新地||140
+迷你草莓新地||122
+*个
+猪柳蛋麦满分||387
+猪柳麦满分||308
+双层猪柳蛋麦满分||513
+火腿扒麦满分||261
+大脆鸡扒麦满分||361
+原味板烧鸡腿麦满分|板烧鸡腿麦满分|246
+双层原味板烧鸡腿麦满分|双层板烧鸡腿麦满分|355
+原味板烧鸡腿炒双蛋堡|板烧鸡腿炒双蛋堡|419
+猪柳炒双蛋堡||437
+火腿扒早安营养卷|火腿营养卷|444
+图林根香肠早安营养卷|香肠营养卷|425
+脆薯饼|薯饼|146
+*根
+脆香油条|油条|202
+德式图林根香肠|图林根香肠|87
+*碗
+皮蛋鸡肉粥|皮蛋粥|133
+雪菜脆笋鸡肉粥||120
+*杯
+优品豆浆|豆浆|小杯 151,大杯 202
+可乐|可口可乐|中杯 147,小杯 107,大杯 224
+无糖可乐|零度可乐,零度|0
+雪碧||中杯 105,小杯 76,大杯 160
+阳光柠檬红茶|柠檬红茶,红茶|中杯 117,小杯 85,大杯 178
+怡泉+C|怡泉|中杯 110,大杯 168
+阳光橙麦炫酷|麦炫酷|228
+橙汁|美汁源黄金橙橙|165
+苹果汁||88
+*盒
+纯牛奶|牛奶|129
+@肯德基|kfc,肯爷爷|个|||博|多数是 2025 年 10 月的数。|肯悦咖啡
+香辣鸡腿堡||480
+劲脆鸡腿堡||485
+新奥尔良烤鸡腿堡|奥尔良烤鸡腿堡,新奥堡,奥堡|413
+黄金SPA鸡排堡|spa鸡排堡|552
+滋滋YES烤鸡腿堡|滋滋烤鸡腿堡|430
+培根鸡腿肉霸堡||661
+脆芒莎莎鸡腿肉霸堡||604
+汁汁嫩牛堡||285
+双层嫩牛堡||433
+和牛堡||877
+双层和牛堡||917
+老北京鸡肉卷|老北京|493||网|也有写 467 千卡的。
+*块
+吮指原味鸡|原味鸡|旁肋 232,翅 228,腿 166,三角 255,胸 344|||不吃皮能少 62（腿）到 177（胸）千卡。
+黄金脆皮鸡|脆皮鸡|腿 278,三角 328
+*个
+香辣鸡翅|辣翅|翅中 70,翅根 102|||这是一个的数，一对就把数量改成 2。
+新奥尔良烤翅|奥尔良烤翅,烤翅|翅中 56,翅根 50|||这是一个的数，一对就把数量改成 2。
+葡式蛋挞|蛋挞|185
+红豆派||146
+*份
+劲爆鸡米花|鸡米花|小份 200,大份 345
+黄金鸡块|上校鸡块|230|||一份的数，没写几块。
+热辣香骨鸡|香骨鸡|212
+薯条||中份 210,小份 139,大份 268
+土豆泥||110
+玉米杯||85
+芙蓉荟蔬汤|芙蓉鲜蔬汤|35
+*只
+薄脆炸全鸡|炸全鸡|810
+秘汁全鸡|全鸡|857
+川香盐帮秘汁全鸡||829
+*包
+番茄酱||7
+糖醋酱|甜酸酱|19
+甜辣酱||21
+*碗
+皮蛋瘦肉粥||147||网
+*份
+太阳蛋|煎蛋|95||网
+安心油条|油条|196||网
+肉酥油条饭团|饭团|469||网
+芝士鸡肉帕尼尼|帕尼尼|355||网
+芝士厚蛋烧帕尼尼||352||网
+芝士猪柳帕尼尼||356||网
+芝士猪柳蛋帕尼尼||440||网
+@汉堡王|burgerking,bk|个|||网|
+皇堡||650||估|没查到国内的数，按国外公布的估的。
+狠霸王牛堡|狠霸王|559
+三层皇堡|三层皇堡去芝士|1020|||按去掉芝士和蛋黄酱算的。
+果木风味鸡腿堡|果木鸡腿堡|476
+一层芝士牛肉堡|芝士牛肉堡|296
+王道椒香鸡腿|椒香鸡腿|184
+@塔斯汀|tastien|个|||网|各处的说法差得比较多，只能当大致参考。
+香辣鸡腿堡|香辣鸡腿中国汉堡|492|||各处写 396–548 千卡。
+藤椒鸡腿堡||440
+板烧凤梨堡|板烧凤梨鸡腿堡|451
+北京烤鸭堡|烤鸭堡|410|||各处写 410–540 千卡。
+培根煎蛋堡||426|||各处写 426–580 千卡。
+*份
+粗薯|薯条|334
+香辣鸡翅|鸡翅|243|||翅中 94、翅根 149。
+鸡块||5 块 260
+尖叫鸡翅尖|鸡翅尖|133
+@必胜客|pizzahut|个|||网|没写尺寸的是整个铁盘小披萨（约 7 寸）。
+超级至尊披萨|超级至尊|606|||各处写 580–633 千卡，取的中间值。
+金枕榴莲披萨|榴莲披萨|540
+夏威夷风情披萨|夏威夷披萨|472
+榴莲多多披萨|榴莲多多|9 寸 940
+@海底捞|海底捞火锅|份|||网|火锅没法算准：锅底的油会沾在菜上，喝汤和蘸料也要另外算。
+捞派肥牛|肥牛|365
+草原羔羊肉|羔羊肉,羊肉|298||博
+麻辣滑牛肉|滑牛肉,滑牛|201||博
+捞派黑虎虾|黑虎虾|278
+虾滑|捞派虾滑|100 克 97
+小酥肉|现炸小酥肉|100 克 337
+油豆皮|豆皮|221
+麻酱蘸料|蘸料,麻酱碟|一碟 250
+番茄锅底|番茄锅|整锅 511|||连汤带料都吃完才有这么多。
+菌汤锅底|菌汤锅|整锅 505|||连汤带料都吃完才有这么多。
+牛油锅底|牛油锅,麻辣锅底|整锅 560|||连汤带料都吃完才有这么多。
+@萨莉亚|saizeriya|份|||网|只查到大致范围，取的中间值。
+意面|意大利面,肉酱意面|550
+焗饭||550
+披萨||一角 200
+@赛百味|subway|个|||网|按国外公布的 6 寸面包和肉加起来算的，不含酱和芝士。
+火鸡胸三明治|火鸡胸|260
+烤鸡排三明治|烤鸡胸三明治|290
+照烧鸡三明治|照烧鸡|310
+烤牛肉三明治||300
+@老乡鸡||份|||网|
+肥西老母鸡汤|老母鸡汤,鸡汤|175
+毛豆烧土鸡||443
+葱油鸡||366
+卤鸡腿||129
+葱油菜薹|菜薹|141
+农家蒸蛋|蒸蛋|68
+@米村拌饭|米村|份|||网|
+石锅拌饭|拌饭|630||估|按普通的石锅拌饭估的。
+辣焖明太鱼|明太鱼|370||博
+@沙县小吃|沙县|份|||估|各家做法不一样，没有统一的数，按常见分量估的。
+花生酱拌面|拌面|480
+蒸饺|柳叶蒸饺|一笼 380
+扁肉|馄饨,云吞|一碗 260
+鸭腿饭||435||网|网上写 385–485 千卡，取的中间值。
+乌鸡汤|炖罐,炖汤|一盅 160
+卤蛋||72
+`;
+
   function norm(s) {
     return String(s == null ? '' : s).toLowerCase().replace(/[\s·・,，。.!！?？、()（）\[\]【】"'“”‘’:：;；\-_/\\~～+＋]+/g, '');
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   function parseFoods(raw) {
-    var out = [], cat = '';
+    var out = [], cat = '', kind = '';
     raw.split('\n').forEach(function (line) {
       line = line.trim();
       if (!line) return;
-      if (line.charAt(0) === '#') { cat = line.slice(1).trim(); return; }
+      if (line.charAt(0) === '#') { cat = line.slice(1).trim(); kind = ''; return; }
+      if (line.charAt(0) === '=') { kind = line.slice(1).trim(); return; }
       var f = line.split('|');
-      var units = f[2].split('/');
+      var units = f[2].split('/'), sizes = f[3].split('/').map(Number), pack = /kJ$/.test(f[1]);
       var aliases = f[4] ? f[4].split(',') : [];
       out.push({
-        name: f[0], kcal: Number(f[1]), units: units, unit: units[0], amount: Number(f[3]),
-        aliases: aliases, ml: f[5] === 'ml', cat: cat,
+        name: f[0], kcal: pack ? Math.round(parseFloat(f[1]) / 4.184) : Number(f[1]),
+        units: sizes.length > 1 ? [units[0]] : units, unit: units[0], amount: sizes[0],
+        more: sizes.slice(1).map(function (g, i) { return { unit: units[i + 1], amount: g }; }),   // 另外的单位，例如一包
+        aliases: aliases, ml: f[5] === 'ml', cat: cat, kind: kind, pack: pack, note: f[6] || '',
         n: norm(f[0]), b: norm(f[0].replace(/[(（].*?[)）]/g, '')), al: aliases.map(norm)
       });
     });
@@ -837,6 +1755,8 @@ var Logic = (function () {
   // 分类里减脂套餐排第一。套餐接在单样食物后面：搜索分数一样时，单样的排在前面。
   var CATS = MEALS.length ? [MEAL_CAT] : [];
   FOODS.forEach(function (f) { if (CATS.indexOf(f.cat) < 0) CATS.push(f.cat); });
+  var SNACK_CAT = '零食甜点', SNACK_KINDS = [];
+  FOODS.forEach(function (f) { if (f.kind && SNACK_KINDS.indexOf(f.kind) < 0) SNACK_KINDS.push(f.kind); });
   FOODS = FOODS.concat(MEALS);
 
   /* ---------- 搜索 ---------- */
@@ -847,8 +1767,19 @@ var Logic = (function () {
     return i === q.length;
   }
 
+  // s 里有没有 q 的每一个字（重复的字要够数），不管先后
+  function hasChars(q, s) {
+    for (var i = 0; i < q.length; i++) {
+      var at = s.indexOf(q.charAt(i));
+      if (at < 0) return false;
+      s = s.slice(0, at) + s.slice(at + 1);
+    }
+    return true;
+  }
+
   // 分数 60 以上算“对得上”，以下只是“相近”。
   function scoreFood(q, f) {
+    if (/^[\d.]+$/.test(q)) return q.length > 1 && f.n.indexOf(q) >= 0 ? 65 : 0;   // 只有数字：名字里连着有才算（中街1946、3+2）
     if (q === f.n || q === f.b) return 100;
     if (f.al.indexOf(q) >= 0) return 95;
     if (f.n.indexOf(q) === 0 || f.b.indexOf(q) === 0) return 80;
@@ -856,6 +1787,8 @@ var Logic = (function () {
     if (f.n.indexOf(q) >= 0) return 65;
     if (f.al.some(function (a) { return a.indexOf(q) >= 0; })) return 62;
     if (q.length >= 2 && (isSubseq(q, f.n) || f.al.some(function (a) { return isSubseq(q, a); }))) return 60;
+    // 零食的牌子、口味、品名换了先后也算对上：“乐事薯片黄瓜味”
+    if (f.kind && q.length >= 4 && hasChars(q, f.n)) return 60;
     // 输入的话里包含某个食物名，例如“红烧牛肉面加蛋”里有“牛肉面”
     var contain = 0;
     [f.b].concat(f.al).forEach(function (k) { if (k.length >= 2 && q.indexOf(k) >= 0) contain = Math.max(contain, k.length); });
@@ -879,11 +1812,18 @@ var Logic = (function () {
     return { rest: rest, any: MEAL_ANY.indexOf(rest) >= 0 };
   }
 
+  // “零食”“甜品”“冰淇淋”这类泛泛的说法：名字对得上的在前，后面跟着列出那一类的全部。空的是所有零食。
+  var KIND_WORDS = {
+    '零食': '', '小零食': '', '零食甜点': '', '膨化': '薯片膨化', '膨化食品': '薯片膨化', '糕点': '饼干糕点', '点心': '饼干糕点', '巧克力': '巧克力', '糖果': '糖果果冻',
+    '雪糕': '雪糕', '冰淇淋': '雪糕', '冰激凌': '雪糕', '冰棍': '雪糕', '肉干': '辣条肉干', '果干': '坚果果干', '甜点': '甜点', '甜品': '甜点'
+  };
+
   function rank(q) {
     if (!q) return [];
-    var d = dietQuery(q), out = [];
+    var d = dietQuery(q), kind = KIND_WORDS.hasOwnProperty(q) ? KIND_WORDS[q] : null, out = [];
     for (var i = 0; i < FOODS.length; i++) {
       var f = FOODS[i], s = scoreFood(q, f);
+      if (kind !== null && f.kind && (!kind || f.kind === kind)) s = Math.max(s, 60);
       if (d && f.parts) {
         s = Math.max(s, d.any ? 70 : 0);
         if (d.rest) s = Math.max(s, scoreFood('减脂' + d.rest, f), scoreFood(d.rest, f));
@@ -891,14 +1831,16 @@ var Logic = (function () {
       if (s > 0) out.push({ food: f, score: s, i: i });
     }
     // 分数一样时名字短的在前；两个都是套餐就按套餐表里的顺序。
+    function len(f) { return (f.pack ? f.n : f.b).length; }
     out.sort(function (a, b) {
-      return b.score - a.score || (a.food.parts && b.food.parts ? 0 : a.food.b.length - b.food.b.length) || a.i - b.i;
+      return b.score - a.score || (a.food.parts && b.food.parts ? 0 : len(a.food) - len(b.food)) || a.i - b.i;
     });
     return out;
   }
   function pick(list) {
     var strong = list.filter(function (x) { return x.score >= 60; });
-    return { items: (strong.length ? strong : list).slice(0, 30), strong: strong.length > 0 };
+    if (strong.length) list = strong;
+    return { items: list.slice(0, 30), strong: strong.length > 0, more: Math.max(0, list.length - 30) };
   }
 
   var NUM = '(\\d+(?:\\.\\d+)?|[零一二两俩三四五六七八九十半]+)';
@@ -929,7 +1871,9 @@ var Logic = (function () {
   // 从“两个鸡蛋”“牛奶250毫升”这样的输入里拆出份量。
   function parseQty(raw) {
     var src = String(raw == null ? '' : raw).trim();
-    var text = stripFiller(src), grams = null, count = null, unit = null, m, n;
+    var text = stripFiller(src), grams = null, count = null, unit = null, m, n, held = [];
+    // 名字里自带的数不是份量：三只松鼠、康师傅 3+2。先换成一个记号，拆完再放回去
+    text = text.replace(/三只松鼠|3\s*[+＋]\s*2/g, function (s) { held.push(s); return '\uE000'; });
     m = text.match(RE_WEIGHT);
     if (m) {
       n = cnNum(m[1]);
@@ -947,46 +1891,482 @@ var Logic = (function () {
         if (c <= 99) { count = c; unit = m[2]; text = (text.slice(0, m.index) + text.slice(m.index + m[0].length)).trim(); }
       }
     }
-    text = text.replace(/^的/, '').trim();
+    text = text.replace(/^的/, '').trim().replace(/\uE000/g, function () { return held.shift(); });
     return { text: text, grams: grams, count: count, unit: unit, changed: !!text && text !== src };
   }
 
-  function search(raw) {
-    raw = String(raw == null ? '' : raw).trim();
-    var direct = pick(rank(norm(raw)));
-    if (direct.strong) return { items: direct.items, strong: true, qty: null };
-    var p = parseQty(raw);
-    if (p.changed) {
-      var via = pick(rank(norm(p.text)));
-      if (via.items.length) return { items: via.items, strong: via.strong, qty: p };
+  // 只在内置食物库（含减脂套餐）里找。
+  function searchFoods(raw) {
+    function find(text, qty) {
+      var r = pick(rank(norm(text)));
+      r.qty = qty;
+      return r;
     }
-    return { items: direct.items, strong: false, qty: null };
+    var direct = find(raw, null);
+    if (direct.strong) return direct;
+    var p = parseQty(raw), via = p.changed ? find(p.text, p) : null;
+    if (via && via.strong) return via;
+    // “两大包乐事”“一大碗米饭”“奥利奥家庭装”：大小去掉再找一次
+    var cut = raw.replace(RE_SIZED, '$1').replace(RE_PACK_SIZE, ' ');
+    if (cut !== raw) {
+      p = parseQty(cut);
+      var bare = find(p.text || cut, p.grams || p.count ? p : null);
+      if (bare.strong) return bare;
+    }
+    return via && via.items.length ? via : direct;
+  }
+  var RE_SIZED = new RegExp(NUM + '\\s*(?:超?大|中|小)(?=[个颗粒根条片块碗杯瓶罐听盒包袋串份盘桶])(?!包子)', 'g');
+  var RE_PACK_SIZE = /(?:超?大|中|小|迷你|家庭|分享|量贩|超值|独立小?|散)[包袋盒罐桶]?装|(?:超?大|中|小)[包袋盒罐桶](?!子)|(?:罐|桶|盒|袋|散)装/g;
+
+  /* ---------- 连锁店的品 ---------- */
+
+  // 来源的两种写法：短的放在名字下面，长的放在展开后的说明里。
+  var SHOP_SRC = {
+    '官': ['官方数', '官方公布的数。'],
+    '博': ['博主整理', '小红书博主整理的数，不是官方公布的。'],
+    '网': ['网上整理', '网上整理的数，不是官方公布的。'],
+    '估': ['估算', '没查到公开的数，这是估算的。']
+  };
+  var SHOP_PROBLEMS = [];
+  var SIZE_RANK = { '迷你': 0, '小': 1, '中': 2, '大': 3, '特大': 4, '超大': 4 };
+  var RE_PIECES = /^(\d+) (块|克)$/;   // “5 块”“100 克”这种规格，数量可以照块数、克数折算
+
+  // “大杯”“中份”能排大小；“5 块”“腿”“一笼”这类不能，返回 -1。
+  function sizeRank(s) {
+    var m = /^(迷你|特大|超大|大|中|小)[杯份盒包桶]?$/.exec(s);
+    return m ? SIZE_RANK[m[1]] : -1;
+  }
+  // 甜度的叫法换成 0（不加糖）到 1（标准），各家叫法不一样时按它找最接近的一档。
+  function sugarLevel(s) {
+    var m;
+    s = s.replace(/\s+/g, '');
+    if (/^[不别没无零0去免]/.test(s)) return 0;
+    if (/1\/4|四分之一/.test(s)) return 0.25;
+    if (/1\/2|二分之一/.test(s)) return 0.5;
+    if ((m = /^(\d+|[一二三四五六七八九十])分/.exec(s))) return clamp(cnNum(m[1]) / 10, 0, 1);
+    if ((m = /^(\d+|[一二两三四五六])泵/.exec(s))) return clamp(cnNum(m[1]) / 4, 0, 1);
+    if (/少少少|微|低|一点/.test(s)) return 0.3;
+    if (/少少|半/.test(s)) return 0.5;
+    if (/少/.test(s)) return 0.7;
+    return 1;
+  }
+  function parseSpecs(s) {
+    return s.split(',').map(function (x) {
+      var m = /^(冰|热)?(.*?)(?:\s*(\d+)(?:-(\d+))?)?$/.exec(x.trim());
+      var lo = m[3] == null ? null : Number(m[3]);
+      return { temp: m[1] || '', size: m[2], lo: lo, hi: m[4] == null ? lo : Number(m[4]) };
+    });
+  }
+  function parseSugars(s) {
+    return (s ? s.split(',') : []).map(function (x) {
+      var i = x.lastIndexOf(' '), name = x.slice(0, i), v = x.slice(i + 1);
+      var o = { name: name.replace(/!$/, ''), main: /!$/.test(name), level: sugarLevel(name) };
+      if (/%$/.test(v)) o.pct = parseFloat(v);
+      else if (/^[+-]/.test(v)) o.add = v.split('/').map(Number);
+      else o.abs = Number(v);
+      return o;
+    });
+  }
+  function parseAdds(s) {
+    return (s ? s.split(',') : []).map(function (x) {
+      var i = x.lastIndexOf(' ');
+      return { name: x.slice(0, i), kcal: Number(x.slice(i + 1)) };
+    });
+  }
+  // 数据对不上的（缺千卡、甜度和杯型的个数不一致……）记进 SHOP_PROBLEMS（自测会检查），那个品先不显示。
+  function shopItemProblem(it) {
+    var sp = it.specs, su = it.sugars, seen = {}, fixed = su.length > 0 && su.every(function (g) { return g.abs != null; });
+    var range = sp.some(function (s) { return s.hi !== s.lo; }), pct = su.some(function (g) { return g.pct != null; });
+    if (!SHOP_SRC[it.src]) return '来源不认识';
+    if (sp.some(function (s) { return s.lo == null ? !fixed : !(s.hi >= s.lo); })) return '缺千卡或者范围写反了';
+    if (range !== pct) return '范围和甜度的百分比要一起写';
+    if (it.temps.length && sp.some(function (s) { return !s.temp; })) return '有的规格没写冷热';
+    if (it.sizes.length && sp.some(function (s) { return !s.size; })) return '有的规格没写大小';
+    if (sp.some(function (s) { var k = s.temp + s.size, dup = seen[k]; seen[k] = true; return dup; })) return '规格重复';
+    if (su.filter(function (g) { return g.main; }).length > 1) return '默认的甜度不止一个';
+    if (su.some(function (g) { return !g.name || (g.add || [g.pct != null ? g.pct : g.abs]).some(isNaN); })) return '甜度的数不对';
+    if (su.some(function (g) { return g.add && g.add.length > 1 && g.add.length !== it.sizes.length; })) return '甜度的数和杯型的个数对不上';
+    if (it.adds.some(function (a) { return !a.name || !(a.kcal > 0); })) return '加料的数不对';
+    return '';
+  }
+  function parseShops(raw) {
+    var shops = [], shop = null, cat = '', unit = '';
+    function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
+    raw.split('\n').forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var c = line.charAt(0), f = line.split('|');
+      if (c === '#') { cat = line.slice(1); return; }
+      if (c === '*') { unit = line.slice(1); return; }
+      if (c === '@') {
+        f[0] = f[0].slice(1);
+        unit = f[2];
+        shop = {
+          name: f[0], keys: [f[0]].concat(f[1] ? f[1].split(',') : []).map(function (k) { return k.toLowerCase(); }), cat: cat,
+          sugar: f[3] || '', adds: parseAdds(f[4]), src: f[5] || '', note: f[6] || '', also: f[7] ? f[7].split(',') : [], items: []
+        };
+        shops.push(shop);
+        return;
+      }
+      var specs = parseSpecs(f[2]), aliases = f[1] ? f[1].split(',') : [];
+      var it = {
+        shop: shop, name: f[0], aliases: aliases, cat: cat, unit: unit, units: [unit],
+        n: norm(f[0]), b: norm(baseName(f[0])), al: aliases.map(norm),
+        specs: specs, sizes: uniq(specs.map(function (s) { return s.size; })),
+        temps: ['冰', '热'].filter(function (t) { return specs.some(function (s) { return s.temp === t; }); }),
+        sugars: parseSugars(f[3] === '*' ? shop.sugar : f[3]), sugar0: 0,
+        adds: unit === '杯' ? shop.adds : [], src: f[4] || shop.src, note: f[5] || ''
+      };
+      if (it.sizes.every(function (s) { return sizeRank(s) >= 0; })) it.sizes.sort(function (a, b) { return sizeRank(a) - sizeRank(b); });
+      it.sugars.forEach(function (g, i) { if (g.main) it.sugar0 = i; });
+      var problem = shopItemProblem(it);
+      if (problem) SHOP_PROBLEMS.push(shop.name + ' ' + it.name + '：' + problem); else shop.items.push(it);
+    });
+    return shops.filter(function (s) { return s.items.length; });
   }
 
-  var UNIT_GROUPS = ['个只颗粒枚', '根条支', '片块', '罐听'];
+  var SHOPS = parseShops(SHOP_RAW);
+  var SHOP_ITEMS = [], SHOP_CATS = [], SHOP_KEYS = [], SHOP_ADDS = [];
+  SHOPS.forEach(function (s) {
+    SHOP_ITEMS = SHOP_ITEMS.concat(s.items);
+    if (SHOP_CATS.indexOf(s.cat) < 0) SHOP_CATS.push(s.cat);
+    s.keys.forEach(function (k) { SHOP_KEYS.push({ key: k, shop: s }); });
+    s.adds.forEach(function (a) { if (SHOP_ADDS.indexOf(a.name) < 0) SHOP_ADDS.push(a.name); });
+  });
+  function longFirst(a, b) { return b.length - a.length; }
+  SHOP_KEYS.sort(function (a, b) { return longFirst(a.key, b.key); });
+  // 三类店跟在减脂套餐后面，再是零食，再后面是别的单样食物。
+  CATS = CATS.filter(function (c) { return c !== SNACK_CAT; });
+  Array.prototype.splice.apply(CATS, [MEALS.length ? 1 : 0, 0].concat(SHOP_CATS, SNACK_CAT));
+
+  /* 选了什么规格、甜度、加料、几份，合起来叫一个“状态”：{ spec, sugar: 第几档, adds: [选没选], count } */
+
+  // 冷热和杯型不是每种搭配都有。没有一模一样的就找最接近的，先满足刚点过的那一项（first 是 'temp' 或 'size'）。
+  function pickSpec(item, temp, size, first) {
+    var best = item.specs[0], top = 0;
+    item.specs.forEach(function (s) {
+      var v = (temp && s.temp === temp ? (first === 'size' ? 1 : 3) : 0) + (size && s.size === size ? (first === 'size' ? 3 : 1) : 0);
+      if (v > top) { top = v; best = s; }
+    });
+    return best;
+  }
+  // 搜索里写的大小换成这个品有的：叫法一样最好，不然找大小最接近的；“原味鸡 胸”这种就看剩下的字里有没有。
+  function pickSize(item, opts) {
+    var want = opts.size, r = want ? sizeRank(want) : -1, best = '', gap = 9, rest = opts.text || '';
+    if (want && item.sizes.indexOf(want) >= 0) return want;
+    if (r >= 0) item.sizes.forEach(function (s) {
+      var d = sizeRank(s) < 0 ? 9 : Math.abs(sizeRank(s) - r);
+      if (d < gap) { gap = d; best = s; }
+    });
+    if (best || !rest) return best;
+    [item.b].concat(item.al).sort(longFirst).some(function (k) { var at = rest.indexOf(k); if (at >= 0) rest = rest.replace(k, ''); return at >= 0; });
+    return item.sizes.filter(function (s) { return !RE_PIECES.test(s) && rest.indexOf(norm(s)) >= 0; }).sort(longFirst)[0] || '';
+  }
+  function pickSugar(item, word) {
+    var best = item.sugar0, gap = 9, lv;
+    if (!word || !item.sugars.length) return best;
+    word = word.replace(/\s+/g, '');
+    lv = sugarLevel(word);
+    item.sugars.forEach(function (g, i) {
+      var d = g.name.replace(/\s+/g, '') === word ? -1 : Math.abs(g.level - lv);
+      if (d < gap) { gap = d; best = i; }
+    });
+    return best;
+  }
+  function shopUnit(u, item) {
+    return sameUnit(u, item) || u === '个' || (item.unit === '杯' && '瓶罐听桶'.indexOf(u) >= 0) || (item.unit === '份' && '包盒袋碗套杯'.indexOf(u) >= 0);
+  }
+  // 按搜索里写的（没写就用默认的）定好规格、甜度、加料和数量。
+  function shopState(item, opts) {
+    opts = opts || {};
+    var spec = pickSpec(item, opts.temp, pickSize(item, opts), 'temp'), m = RE_PIECES.exec(spec.size), n = 1;
+    if (opts.grams > 0) { if (m && m[2] === '克') n = opts.grams / m[1]; }
+    else if (opts.count > 0 && opts.unit) {
+      if (m && m[2] === '块' && '块个'.indexOf(opts.unit) >= 0) n = opts.count / m[1];
+      else if (shopUnit(opts.unit, item)) n = opts.count;
+    }
+    return {
+      spec: spec, sugar: pickSugar(item, opts.sugar),
+      adds: item.adds.map(function (a) { return (opts.adds || []).indexOf(a.name) >= 0; }),
+      count: clamp(Math.round(n * 10) / 10, 0.1, 99)
+    };
+  }
+  function shopKcal(item, st) {
+    var sp = st.spec, g = item.sugars[st.sugar], v = sp.lo;
+    if (g) {
+      if (g.abs != null) v = g.abs;
+      else if (g.pct != null) v = sp.lo + (sp.hi - sp.lo) * g.pct / 100;
+      else v = sp.lo + g.add[g.add.length > 1 ? item.sizes.indexOf(sp.size) : 0];
+    }
+    item.adds.forEach(function (a, i) { if (st.adds[i]) v += a.kcal; });
+    return Math.round(Math.max(0, Math.round(v)) * st.count);
+  }
+  // “热 · 大杯 · 不另外加糖 · 加珍珠”；没有可写的就是空的。
+  function shopSpec(item, st) {
+    var g = item.sugars[st.sugar], out = [st.spec.temp, RE_PIECES.test(st.spec.size) ? '' : st.spec.size, g ? g.name : ''];
+    item.adds.forEach(function (a, i) { if (st.adds[i]) out.push('加' + a.name); });
+    return out.filter(Boolean).join(' · ');
+  }
+  // “1 杯”“半杯”“2 份（10 块）”
+  function shopCount(item, st) {
+    var c = st.count, m = RE_PIECES.exec(st.spec.size);
+    return (c === 0.5 ? '半' : c + ' ') + item.unit + (m ? '（' + Math.round(c * m[1] * 10) / 10 + ' ' + m[2] + '）' : '');
+  }
+  // 展开后的说明：来源、这个品的说明；这个品用的是店里统一的来源时，再加上店的说明。
+  function shopNote(item) {
+    return [SHOP_SRC[item.src][1], item.note, item.src === item.shop.src ? item.shop.note : ''].filter(Boolean).join('');
+  }
+
+  // 搜索里写了、这个品却没有单独查到数的选项，例如只有冰的数却要热的。说明里已经写明就是按它算的，不用再说。
+  function shopUnmet(item, opts) {
+    var out = [], note = shopNote(item);
+    function noted(re, level, word) { var m = note.match(re); return !!m && level(m[0]) === level(word); }
+    function sizeOf(s) { return sizeRank(s.replace(/\s+/g, '')); }
+    if (!opts) return out;
+    if (opts.temp && item.unit === '杯' && item.temps.indexOf(opts.temp) < 0 && (opts.temp === '热' || item.temps.length)) out.push(opts.temp);
+    if (opts.size && sizeRank(opts.size) >= 0 && !item.sizes.some(function (s) { return sizeRank(s) === sizeRank(opts.size); }) && !noted(RE_O_SIZE, sizeOf, opts.size)) out.push(opts.size);
+    if (opts.sugar && !item.sugars.length && !noted(RE_O_SUGAR, sugarLevel, opts.sugar)) out.push(opts.sugar.replace(/\s+/g, ''));
+    (opts.adds || []).forEach(function (a) { if (!item.adds.some(function (x) { return x.name === a; })) out.push('加' + a); });
+    return out;
+  }
+
+  // 搜索里的选项。“热的 不另外加糖”“去冰 三分糖 大杯 加珍珠”“大薯”“一对”
+  var RE_O_SUGAR = new RegExp([
+    '(?:不|别|没)(?:用|要|需要)?(?:另外|额外|另|再)?(?:加|放|要)?(?:糖浆|糖)', '(?:0|零|无)\\s*(?:卡|添加|蔗)?\\s*糖', '[去免]糖', '不甜',
+    '(?:1\\/[24]|[四二]分之一)\\s*糖', '(?:\\d{1,2}|[一二三四五六七八九十])\\s*分\\s*[糖甜]', '(?:\\d|[一二两三四五六])\\s*泵(?:糖浆|糖)?',
+    '(?:少少少|少少|少|微|半|标准|正常|全|满|低)[糖甜]度?', '一点点?(?:糖浆?|甜度?)(?![橙品点醋果心筒])', '加糖'
+  ].join('|'), 'g');
+  var RE_O_HOT = /(?:做|要|喝)?[热温]的|热饮|常温的?|温热的?|加热/g;
+  var RE_O_COLD = /(?:不要|不加|去|少少|少|多|微|正常|标准|全|满|加)冰(?!淇淋|激凌|川|沙)|(?:做|要|喝)?[冰冷凉]的|[冰冷]饮/g;
+  var RE_O_SIZE = new RegExp('(?:' + NUM + '\\s*)?(迷你|特大|超大|大|中|小)\\s*([杯份盒包桶])(?!子)[装的]?', 'g');
+  var RE_O_FRIES = /(大|中|小)薯(?![饼片])条?/g;
+  var RE_O_DRINK = /(大|中|小)(?=可乐|雪碧|红茶|橙汁|豆浆|美式|拿铁|奶铁)/g;
+  var RE_O_PAIR = new RegExp(NUM + '\\s*对(?!虾)', 'g');
+  var RE_O_ADD = new RegExp('(?:多?加|\\+)\\s*(?:一份|份|了|点|个)?\\s*(' + SHOP_ADDS.slice().sort(longFirst).join('|') + ')(?![奶冰味拿])', 'g');
+
+  function pullOpts(text) {
+    var o = {}, any = false;
+    function pull(re, take) {
+      text = text.replace(re, function () { any = true; return take.apply(null, arguments) || ' '; });
+    }
+    function times(n, unit) { n = n ? cnNum(n) : 0; if (n > 0 && n <= 99) { o.count = n; o.unit = unit; } }
+    pull(RE_O_SUGAR, function (m) { o.sugar = o.sugar || m; });
+    pull(RE_O_COLD, function () { o.temp = o.temp || '冰'; });
+    pull(RE_O_HOT, function () { o.temp = o.temp || '热'; });
+    pull(RE_O_SIZE, function (m, n, size, unit) { o.size = o.size || size + unit; times(n, unit); });
+    pull(RE_O_FRIES, function (m, size) { o.size = o.size || size + '份'; return '薯条'; });
+    pull(RE_O_DRINK, function (m, size) { o.size = o.size || size + '杯'; });
+    pull(RE_O_PAIR, function (m, n) { times(n, '个'); o.count = (o.count || 1) * 2; });
+    if (SHOP_ADDS.length) pull(RE_O_ADD, function (m, name) { (o.adds = o.adds || []).push(name); });
+    return { text: text.replace(/甜度|杯型/g, ' '), opts: o, any: any };
+  }
+  function findShop(s) {
+    for (var i = 0; i < SHOP_KEYS.length; i++) {
+      var k = SHOP_KEYS[i].key;
+      for (var at = s.indexOf(k); at >= 0; at = s.indexOf(k, at + 1)) {
+        var after = s.slice(at + k.length);
+        // 英文店名前后不能还连着字母（cocoa 不是 CoCo）；“四季奶青 一点点糖”说的不是店名，“一点点甜橙奶绿”“一点点冰 四季奶青”是
+        if (/^[a-z]/.test(k) && /[a-z]/.test(s.charAt(at - 1))) continue;
+        if (/[a-z]$/.test(k) && /^[a-z]/.test(after)) continue;
+        if (/点点$/.test(k) && s.slice(0, at).trim() && /^(?:糖浆?|甜度?|冰块?)(?:[\s,，、。;；的]|$)/.test(after)) continue;
+        return { shop: SHOP_KEYS[i].shop, rest: s.slice(0, at) + ' ' + after.replace(/^\s*coffee(?![a-z])/, '') };
+      }
+    }
+    return null;
+  }
+
+  // 把“瑞幸小黄油拿铁 热的 不另外加糖这种”拆成店、品名和选项。
+  // 品名里可能就带着“冰”“无糖”“一桶”这些字（无糖可乐、好大一桶水果茶），所以把拆和不拆的几种读法都留着，
+  // 挨个去对，哪种对得最好就用哪种；对得一样好时，没用上的字（left）少的优先，再是拆得少的（pen 小的）。
+  function readShopQuery(raw) {
+    var s = halfWidth(String(raw == null ? '' : raw)).toLowerCase().replace(/^\s*(?:例如|比如|譬如)/, ' ');
+    var hit = findShop(s), shop = null, reads = [];
+    if (hit) {
+      shop = hit.shop; s = hit.rest;
+      hit = findShop(s);
+      if (hit && (hit.shop === shop || shop.also.indexOf(hit.shop.name) >= 0)) { shop = hit.shop; s = hit.rest; }
+    }
+    s = s.replace(/[这那][种款样类]的?/g, ' ').replace(/(^|\s)(?:来|要|点了?|买了?|喝了?|吃了?)(?=[\d一二两三四五六七八九十半])/g, '$1');
+    s = stripFiller(s.trim());
+    function add(text, opts, pen) {
+      var q = norm(text.split(/[\s,，、;；。]+/).map(function (w) { return w.replace(/^(?:家的?|的)+/, '').replace(/的+$/, ''); }).join(''));
+      if (reads.some(function (r) { return r.q === q && r.pen < 2 && pen < 2; })) return;
+      var o = { text: q };
+      for (var k in opts) if (opts[k] != null) o[k] = opts[k];
+      reads.push({ q: q, name: text.replace(/\s+/g, ' ').trim(), opts: o, pen: pen });
+    }
+    function withQty(text, opts, pen) {
+      add(text, opts, pen);
+      var p = parseQty(text), o = {}, k;
+      if (!(p.grams || p.count)) return;
+      for (k in opts) o[k] = opts[k];
+      if (p.grams) o.grams = p.grams;
+      if (p.count) { o.count = p.count; o.unit = p.unit; }
+      add(p.text, o, pen + 1);
+    }
+    withQty(s, {}, 0);
+    var cut = pullOpts(s);
+    if (cut.any) withQty(cut.text, cut.opts, 2);
+    // 开头或结尾单独一个“热”“冰”：热拿铁、生椰拿铁冰
+    reads.slice().forEach(function (r) {
+      if (r.opts.temp) return;
+      [/^([热温冰冷])(..+)$/, /^(..+)([热温冰冷])$/].forEach(function (re, back) {
+        var m = re.exec(r.q), o = {}, k;
+        if (!m) return;
+        for (k in r.opts) o[k] = r.opts[k];
+        o.temp = /[热温]/.test(m[1 + back]) ? '热' : '冰';
+        add(m[2 - back], o, 4 + r.pen);
+      });
+    });
+    return { shop: shop, reads: reads };
+  }
+
+  function rankShop(pool, reads, branded) {
+    var out = [];
+    pool.forEach(function (it, i) {
+      var best = null;
+      reads.forEach(function (r) {
+        if (!r.q || /^[\d.]+$/.test(r.q)) return;
+        var s = scoreFood(r.q, it), left = Math.max(0, r.q.length - it.b.length);
+        // 写明了店名，话里又整个包含这个品的名字，例如“麦当劳 麦辣鸡腿堡套餐”
+        if (s < 95) [it.b].concat(it.al).forEach(function (k) {
+          if (k.length < 2 || r.q.indexOf(k) < 0) return;
+          if (branded && (k.length >= 4 || k.length * 2 >= r.q.length)) s = Math.max(s, 60 + Math.min(k.length, 4));
+          // “原味鸡腿”“蒸饺一笼”：剩下的字正好是这个品的一种规格
+          if (it.sizes.some(function (z) { return norm(z) === r.q.replace(k, ''); })) s = 95;
+        });
+        if (s === 95) s = 100;   // 叫别名和叫本名一样，谁在前按表里的顺序
+        if (s >= 95) left = 0;
+        if (s > 0 && (!best || s > best.score || (s === best.score && (left - best.left || r.pen - best.pen) < 0))) best = { food: it, score: s, left: left, pen: r.pen, opts: r.opts, i: i };
+      });
+      if (best) out.push(best);
+    });
+    return out.sort(function (a, b) { return b.score - a.score || a.pen - b.pen || (a.score === 100 ? 0 : a.food.b.length - b.food.b.length) || a.i - b.i; });
+  }
+
+  // “热牛奶”“大杯冰可乐”：去掉冷热、大小再去食物库里找一次，只认喝的。
+  function searchDrinks(reads) {
+    for (var i = 0; i < reads.length; i++) {
+      var r = reads[i];
+      if (r.pen < 2 || r.opts.sugar === '加糖') continue;
+      var list = rank(r.q).filter(function (x) { return x.score >= 60 && x.food.ml; });
+      if (list.length) return { items: list, strong: true, qty: { grams: r.opts.grams || null, count: r.opts.count || null, unit: r.opts.unit || null } };
+    }
+    return null;
+  }
+
+  var MAX_ITEMS = 30;
+  // 返回：items（每条是 { food, score, opts }）、strong（对得上还是只是相近）、qty（单样食物的份量）；
+  // 写了店名时还有 shop、all（只写了店名，列出全部）、miss（店里没收录这个品：food 给的是一般食物，near 给的是店里相近的，none 列出店里全部）、
+  // name（品名）；more 是没列出来的条数。
+  function search(raw) {
+    raw = String(raw == null ? '' : raw).trim();
+    var out = { items: [], strong: false, qty: null, shop: null, all: false, miss: '', name: '', more: 0 };
+    if (!raw) return out;
+    var read = readShopQuery(raw), reads = read.reads, shop = read.shop, foods, list;
+
+    function shopAll(s, opts) {
+      out.shop = s; out.strong = true;
+      out.items = s.items.map(function (it) { return { food: it, score: 100, opts: opts }; });
+      SHOPS.forEach(function (o) { if (s.also.indexOf(o.name) >= 0) o.items.forEach(function (it) { out.items.push({ food: it, score: 100, opts: opts }); }); });
+      return out;
+    }
+    if (shop) {
+      var bare = reads.filter(function (r) { return !r.q; }).pop();
+      if (bare) { out.all = true; return shopAll(shop, bare.opts); }
+      var pool = shop.items;
+      SHOPS.forEach(function (o) { if (shop.also.indexOf(o.name) >= 0) pool = pool.concat(o.items); });
+      list = rankShop(pool, reads, true);
+      out.shop = shop;
+      out.name = reads[reads.length - 1].name || reads[0].name;
+      if (list.length && list[0].score >= 60) {
+        out.strong = true;
+        out.items = list.filter(function (x) { return x.score >= 60; });
+        return out;
+      }
+      foods = searchFoods(reads[0].name);
+      if (!foods.strong) foods = searchDrinks(reads) || foods;
+      if (foods.strong) { out.miss = 'food'; out.strong = true; out.items = foods.items; out.qty = foods.qty; return out; }
+      if (list.length) { out.miss = 'near'; out.items = list.slice(0, MAX_ITEMS); return out; }
+      shopAll(shop, null);
+      out.miss = 'none'; out.strong = false;
+      return out;
+    }
+
+    foods = searchFoods(raw);
+    if (!foods.strong) foods = searchDrinks(reads) || foods;
+    list = rankShop(SHOP_ITEMS, reads, false);
+    // 只是几个字零散地对上（60 分）的，和别的结果放在一起就太杂了，不算
+    var good = list.filter(function (x) { return x.score >= 62; }), half = norm(raw), i;
+    // 店名只打了一半：“霸王”“肯德”
+    if (!foods.strong && half.length >= 2 && !(good.length && good[0].score >= 80)) for (i = 0; i < SHOP_KEYS.length; i++) {
+      if (SHOP_KEYS[i].key.indexOf(half) === 0) { out.all = true; return shopAll(SHOP_KEYS[i].shop, null); }
+    }
+    if (foods.strong || good.length) {
+      out.strong = true;
+      out.qty = foods.strong ? foods.qty : null;
+      list = (foods.strong ? foods.items : []).concat(good);
+      out.items = list.slice(0, MAX_ITEMS);
+      out.more = list.length - out.items.length + (foods.strong && foods.more || 0);
+      return out;
+    }
+    var near = list.filter(function (x) { return x.score >= 44; });
+    if (!foods.items.length && !near.length) near = list.slice(0, 10);
+    out.qty = foods.qty;
+    out.items = foods.items.concat(near).map(function (x, i) { return { x: x, i: i }; })
+      .sort(function (a, b) { return b.x.score - a.x.score || a.i - b.i; }).slice(0, MAX_ITEMS).map(function (o) { return o.x; });
+    return out;
+  }
+
+  var UNIT_GROUPS = ['个只颗粒枚', '根条支', '片块', '罐听', '包袋盒'];
+  // 两个玉米、两个士力架：一根一条的也常说“个”。片和块只有带牌子的零食这样算（两个奥利奥），“半个蛋糕”“一个披萨”说的是整个。
+  function alikeUnit(u, fu, food) {
+    return u === fu || UNIT_GROUPS.some(function (g) { return g.indexOf(u) >= 0 && g.indexOf(fu) >= 0; }) ||
+      (u === '个' && (food.pack ? '根条支片块' : '根条支').indexOf(fu) >= 0);
+  }
   function sameUnit(u, food) {
     if (!u) return false;
     if (u === '份' || u === '盘' || u === '碟') return true;
-    return food.units.some(function (fu) {
-      return fu === u || UNIT_GROUPS.some(function (g) { return g.indexOf(u) >= 0 && g.indexOf(fu) >= 0; });
-    });
+    return food.units.some(function (fu) { return alikeUnit(u, fu, food); });
+  }
+  // 说的这个单位，一个有多少克；对不上是 0。
+  function unitGrams(u, food) {
+    if (sameUnit(u, food)) return food.amount;
+    var m = u && (food.more || []).filter(function (x) { return alikeUnit(u, x.unit, food); })[0];
+    return m ? m.amount : 0;
   }
   function initialGrams(food, qty) {
     if (qty) {
       if (qty.grams > 0) return clamp(Math.round(qty.grams), 1, 5000);
-      if (qty.count > 0 && sameUnit(qty.unit, food)) return clamp(Math.round(qty.count * food.amount), 1, 5000);
+      var g = qty.count > 0 ? unitGrams(qty.unit, food) : 0;
+      if (g) return clamp(Math.round(qty.count * g), 1, 5000);
     }
-    return food.amount;
+    return Math.max(1, Math.round(food.amount));
   }
   function kcalOf(per100, grams) { return Math.round(per100 * grams / 100); }
   function kj(kcal) { return Math.round(kcal * 4.184); }
-  function amountText(food, grams) {
-    var u = food.ml ? '毫升' : '克';
-    var c = grams / food.amount, r = Math.round(c * 2) / 2;
-    if (r > 0 && Math.abs(c - r) * food.amount < 0.6) {
-      return (r === 0.5 ? '半' + food.unit : r + ' ' + food.unit) + '（' + grams + ' ' + u + '）';
+  // 刚好是几份就写成“2 片（19 克）”，凑不成整份、半份的只写克数。
+  // 既能按片又能按包说的，unit 是刚才说的那个单位，先按它写。
+  function amountText(food, grams, unit) {
+    var tail = grams + ' ' + (food.ml ? '毫升' : '克'), all = [food].concat(food.more || []);
+    function said(x) { return unit && alikeUnit(unit, x.unit, food) ? 0 : 1; }
+    if (said(food)) all = all.filter(function (x) { return !said(x); }).concat(all.filter(said));
+    for (var i = 0; i < all.length; i++) {
+      var c = grams / all[i].amount, r = Math.max(1, Math.round(c));
+      if (Math.abs(c - r) * all[i].amount >= 0.6) r = Math.round(c * 2) / 2;
+      if (r > 0 && (r < 5 || r % 1 === 0) && Math.abs(c - r) * all[i].amount < 0.6) return (r === 0.5 ? '半' : r + ' ') + all[i].unit + '（' + tail + '）';
     }
-    return grams + ' ' + u;
+    return tail;
+  }
+  // 卡片里的几个快捷按钮。一颗一片不到 15 克的，没人按半颗算，换成 1、2、5。
+  function foodChips(food) {
+    var out = (food.amount < 15 ? [1, 2, 5] : [0.5, 1, 2]).map(function (n) { return { text: (n === 0.5 ? '半' : n + ' ') + food.unit, grams: Math.max(1, Math.round(food.amount * n)), unit: food.unit }; });
+    (food.more || []).forEach(function (x) { out.push({ text: '1 ' + x.unit, grams: Math.max(1, Math.round(x.amount)), unit: x.unit }); });
+    if (!out.some(function (c) { return c.grams === 100; })) out.push({ text: '100 ' + (food.ml ? '毫升' : '克'), grams: 100, unit: '' });
+    return out;
+  }
+  function foodNote(food) {
+    return food.note + (food.pack ? '按包装上标的数算，口味和批次不同会差一点。手里有包装的话，把上面的数输进搜索框更准，如“1849kJ/100g 18g”。' : '');
   }
 
   /* ---------- 减脂套餐 ---------- */
@@ -1012,6 +2392,296 @@ var Logic = (function () {
     return grams + ' 克';
   }
 
+  /* ---------- 包装上的营养成分表 ---------- */
+
+  // 照着包装输入的能量：“1849kj/100g 18g”“每100克1849千焦 吃了18克”“每份(25g) 460kJ 2份”“每包 650千焦 半包”。
+  // 写的是千焦，一看就是照着包装输的；千卡、大卡要写明按多少算（/100g、每份……），
+  // 免得把“米饭200g 230卡”这类说法也当成包装上的数。
+  var KJ_PER_KCAL = 4.184;
+  var LABEL_COUNTS = '份包袋块片个只瓶罐盒根条支杯听颗粒';
+  var RE_L_BASIS = new RegExp('(?:/|每)\\s*(\\d+(?:\\.\\d+)?|百)?\\s*(?:(毫升|ml|克|g)(?![a-z])|([' + LABEL_COUNTS + '])' +
+    '(?:\\s*\\(?\\s*(\\d+(?:\\.\\d+)?)\\s*(毫升|ml|克|g)(?![a-z])\\s*\\)?)?)');
+  var RE_L_ENERGY = /(\d+(?:\.\d+)?)\s*(千焦耳|千焦|kj|kcal|千卡|大卡|卡路里|cal|卡)(?![a-z])/g;
+  var RE_L_WEIGHT = new RegExp(RE_WEIGHT.source, 'g');
+  var RE_L_COUNT = new RegExp(NUM + '\\s*([' + LABEL_COUNTS + '])(半)?', 'g');
+  var RE_L_TAIL = /(?:^|[\s\u0001,]|吃了|喝了)(\d+(?:\.\d+)?)\s*$/;
+  // 拆完以后剩下的字就是名字（“奥利奥 1849kj/100g 18g”）；下面这些不算名字。
+  var RE_L_PUNCT = /[,.;:!?、。，；：！？"'“”‘’()\[\]【】\/\\|~+=*&#@<>_-]+/g;
+  var RE_L_JUNK = /^(?:营养成分表?|能量|热量|每|可食部分?|净含量|净重|规格|项目|nrv|kj|kcal|cal|千焦|千卡|大卡|卡路里|卡|约|大约|一共|总共|共|吃|喝|的|了|和|是|吗|呢)$/i;
+  var RE_L_JUNK_IN = /(?:我|今天|早上|中午|晚上|刚才)*(?:吃掉了|吃掉|吃了|喝了)|(?:是|有)?多少(?:大卡|千卡|卡路里|卡|热量)?|怎么算|算一下|帮我算|的(?:热量|能量)$|[的了吗呢啊吧]+$/g;
+
+  function halfWidth(s) {
+    return s.replace(/[\uff01-\uff5e]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/\u3000/g, ' ');
+  }
+  function isMl(u) { return /^(毫升|ml|升|l)$/.test(u); }
+  function shortNum(v) { return String(v >= 10 || v === 0 ? Math.round(v) : Math.round(v * 10) / 10); }
+
+  // 不是这种输入就返回 null。是的话返回按多少算（per、perUnit）、吃了多少（eaten，单位同 perUnit）、
+  // 每 per 的千卡和千焦、一句说明（basis）和需要提醒的话（tip）。
+  function parseLabel(raw) {
+    var src = halfWidth(String(raw == null ? '' : raw)), low = src.toLowerCase(), SEP = '\u0001', m, i;
+    if (low.length !== src.length) src = low;
+    function all(re) { var out = [], x; re.lastIndex = 0; while ((x = re.exec(low))) out.push(x); return out; }
+    // 认出来的部分换成分隔符，免得前后的字连成新的词；从后往前换，前面的位置就不会变。
+    function cut(list) {
+      list.slice().sort(function (a, b) { return b.index - a.index; }).forEach(function (x) {
+        src = src.slice(0, x.index) + SEP + src.slice(x.index + x[0].length);
+        low = low.slice(0, x.index) + SEP + low.slice(x.index + x[0].length);
+      });
+    }
+
+    // 1. 按多少算：/100g、每100克、每份(25g)、每2片、每包
+    var basis = null;
+    m = RE_L_BASIS.exec(low);
+    if (m) {
+      var bn = m[1] === '百' ? 100 : (m[1] ? parseFloat(m[1]) : 1), size = m[4] ? parseFloat(m[4]) : 0;
+      if (bn > 0) {
+        if (m[2]) basis = { per: bn, ml: isMl(m[2]) };
+        else if (size > 0) basis = { per: size, ml: isMl(m[5]), serving: { unit: m[3], n: bn } };
+        else basis = { per: bn, unit: m[3], count: true };
+        cut([m]);
+      }
+    }
+    // 2. 能量：只认第一个，其余的（比如千焦、千卡都写了）一并去掉；再去掉营养素参考值的百分比。
+    var es = all(RE_L_ENERGY);
+    if (!es.length) return null;
+    var energy = parseFloat(es[0][1]), isKj = /^(千焦耳|千焦|kj)$/.test(es[0][2]);
+    cut(es);
+    cut(all(/\d+(?:\.\d+)?\s*%/g));
+    // 3. 吃了多少。没写按多少算的，正好 100 克（毫升）的那个当作“每 100 克”。
+    var ws = all(RE_L_WEIGHT).map(function (x) {
+      var n = cnNum(x[1]), u = x[2] || x[4], w = WEIGHT[u];
+      return { x: x, g: n > 0 && w ? (n + (x[3] ? 0.5 : 0)) * w : 0, ml: isMl(u) };
+    }).filter(function (w) { return w.g > 0; });
+    var used = [];
+    if (!basis) {
+      for (i = 0; i < ws.length; i++) {
+        if (ws[i].g === 100) { basis = { per: 100, ml: ws[i].ml }; used.push(ws.splice(i, 1)[0].x); break; }
+      }
+    }
+    if (!basis && !isKj) return null;
+    var w = ws[0] || null, c = null, tail = 0;
+    if (!w) {
+      // 后面紧跟着汉字的（“三只松鼠”）多半是名字的一部分，不当成吃了几份
+      c = all(RE_L_COUNT).map(function (x) {
+        var n = cnNum(x[1]);
+        return { x: x, n: n > 0 ? n + (x[3] ? 0.5 : 0) : 0, unit: x[2] };
+      }).filter(function (c) { return c.n > 0 && c.n <= 99 && !/[\u4e00-\u9fff]/.test(low.charAt(c.x.index + c.x[0].length)); })[0] || null;
+    }
+    if (w) used.push(w.x);
+    if (c) used.push(c.x);
+    cut(used);
+    // 最后单独一个数（“1849kj/100g 18”）当作吃了多少，单位和包装上按的一样
+    if (!w && !c && (m = RE_L_TAIL.exec(low)) && parseFloat(m[1]) > 0) {
+      tail = parseFloat(m[1]);
+      cut([{ index: low.lastIndexOf(m[1]), 0: m[1] }]);
+    }
+
+    var assumed = !basis;
+    if (!basis) basis = { per: 100, ml: !!(w && w.ml) };
+    var unit = basis.count ? basis.unit : (basis.ml ? '毫升' : '克'), sv = basis.serving || null;
+    var lab = {
+      name: '', energy: energy, unit: isKj ? 'kj' : 'kcal',
+      kjPer: isKj ? energy : energy * KJ_PER_KCAL, kcalPer: isKj ? energy / KJ_PER_KCAL : energy,
+      per: basis.per, perUnit: unit, count: !!basis.count, serving: sv, assumed: assumed,
+      eaten: basis.per, given: true, basis: '', tip: ''
+    };
+    if (tail) lab.eaten = tail;
+    else if (lab.count) {
+      if (c && (c.unit === unit || c.unit === '份')) lab.eaten = c.n;
+      else {
+        lab.given = false;
+        if (c) lab.tip = '包装上是按每' + unit + '写的，没法按' + c.unit + '算，先按 ' + lab.per + ' ' + unit + '算。';
+        else if (w) lab.tip = '包装上是按每' + unit + '写的，要按克算，还得知道一' + unit + '有多少克（可以输入“每' + unit + '30g”这样）。先按 ' + lab.per + ' ' + unit + '算。';
+      }
+    }
+    else if (w) lab.eaten = w.g;
+    else if (c && sv && (c.unit === sv.unit || c.unit === '份')) lab.eaten = c.n / sv.n * lab.per;
+    else {
+      lab.given = false;
+      if (c) lab.tip = '不知道一' + c.unit + '有多少' + unit + '，先按 ' + (sv ? sv.n + ' ' + sv.unit + '（' + lab.per + ' ' + unit + '）' : lab.per + ' ' + unit) + '算，可以改成实际吃的量。';
+    }
+    lab.eaten = lab.count ? clamp(Math.round(lab.eaten * 2) / 2, 0.5, 99) : clamp(Math.round(lab.eaten * 10) / 10, 1, 5000);
+
+    var what = lab.count ? '每' + (lab.per === 1 ? '' : ' ' + lab.per + ' ') + unit
+      : sv ? '每' + (sv.n === 1 ? '' : ' ' + sv.n + ' ') + sv.unit + '（' + lab.per + ' ' + unit + '）'
+      : '每 ' + lab.per + ' ' + unit;
+    var amount = isKj ? energy + ' 千焦，约合 ' + shortNum(lab.kcalPer) + ' 千卡' : energy + ' 千卡，约合 ' + shortNum(lab.kjPer) + ' 千焦';
+    lab.basis = assumed ? '没写按多少' + unit + '算，先当作每 100 ' + unit + '：' + amount : '包装上写的：' + what + (sv ? '' : ' ') + amount;
+    if (!lab.tip && !lab.count) {
+      var k100 = lab.kcalPer * 100 / lab.per;
+      if (k100 > 900) lab.tip = isKj
+        ? '算下来每 100 ' + unit + '超过 900 千卡，比纯油还高，看看数有没有输错。'
+        : '每 100 ' + unit + ' ' + Math.round(k100) + ' 千卡，比纯油（约 900 千卡）还高。包装上写的多半是千焦（kJ），把单位改成 kJ 再看看。';
+    }
+    lab.name = src.split(SEP).join(' ').replace(RE_L_PUNCT, ' ').split(/\s+/)
+      .map(function (s) { return s.replace(RE_L_JUNK_IN, ''); })
+      .filter(function (s) { return s && !RE_L_JUNK.test(s) && /[\u4e00-\u9fffa-z]/i.test(s); })
+      .join(' ').slice(0, 20);
+    return lab;
+  }
+  function labelEnergy(lab, eaten) {
+    var f = eaten / lab.per;
+    return { kcal: Math.round(lab.kcalPer * f), kj: Math.round(lab.kjPer * f) };
+  }
+  // 按“每份（25 克）”写的，给“半份 / 1 份 / 2 份”几个快捷按钮。
+  function labelChips(lab) {
+    var sv = lab.serving;
+    if (!sv) return [];
+    return [0.5, 1, 2].map(function (f) {
+      var n = sv.n * f;
+      return { text: (n === 0.5 ? '半' : n + ' ') + sv.unit, value: Math.max(1, Math.round(lab.per * f * 10) / 10) };
+    });
+  }
+
+  /* ---------- 饮食记录 ---------- */
+
+  // 存成 { v: 1, goal: 每日目标（0 是没设）, days: { '2026-12-22': [{ id, meal, name, detail, kcal }] } }
+  var DIARY_KEY = 'food-kcal-diary-v1';
+  var EAT = ['早餐', '午餐', '晚餐', '加餐'];
+  var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  // 用中午 12 点来算，碰上夏令时加减天数也不会错。不是真有的日期就返回 null。
+  function dayDate(key) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(key)), d = m ? new Date(Number(m[1]), m[2] - 1, Number(m[3]), 12) : null;
+    return d && dayKey(d) === key ? d : null;
+  }
+  function shiftDay(key, n) { var d = dayDate(key); d.setDate(d.getDate() + n); return dayKey(d); }
+  function monthDay(key, today) {
+    var d = dayDate(key);
+    return (key.slice(0, 4) === today.slice(0, 4) ? '' : d.getFullYear() + '年') + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+  function dayText(key, today) { return key === today ? '今天' : key === shiftDay(today, -1) ? '昨天' : monthDay(key, today); }
+  function weekDay(key) { return WEEK[dayDate(key).getDay()]; }
+  // 按钟点猜是哪一餐：4:00–10:29 早餐，10:30–14:29 午餐，16:30–21:29 晚餐，其余算加餐。
+  function mealNow(d) {
+    var t = d.getHours() * 60 + d.getMinutes();
+    return t >= 240 && t < 630 ? EAT[0] : t >= 630 && t < 870 ? EAT[1] : t >= 990 && t < 1290 ? EAT[2] : EAT[3];
+  }
+
+  var idSeq = 0;
+  function newId() { return Date.now().toString(36) + (idSeq++ % 1296).toString(36) + Math.random().toString(36).slice(2, 6); }
+  function oneLine(v, max) { return String(v == null ? '' : v).replace(/\s+/g, ' ').replace(/\|/g, '/').trim().slice(0, max); }
+  // 名字空着、千卡不是数的不收。
+  function cleanEntry(o) {
+    if (!o || typeof o !== 'object' || o.kcal == null || o.kcal === '') return null;
+    var name = oneLine(o.name, 40), k = Math.round(Number(o.kcal));
+    if (!name || !(k >= 0)) return null;
+    return { id: typeof o.id === 'string' && o.id ? o.id.slice(0, 40) : newId(), meal: EAT.indexOf(o.meal) >= 0 ? o.meal : EAT[3], name: name, detail: oneLine(o.detail, 80), kcal: Math.min(k, 99999) };
+  }
+  function cleanGoal(v) { v = Math.round(Number(v)); return v > 0 ? Math.min(v, 99999) : 0; }
+
+  function emptyDiary() { return { goal: 0, days: {} }; }
+  function readDiary(o) {
+    if (!o || typeof o !== 'object' || !o.days || typeof o.days !== 'object') return null;
+    var d = emptyDiary();
+    d.goal = cleanGoal(o.goal);
+    Object.keys(o.days).forEach(function (k) {
+      var list = dayDate(k) && Array.isArray(o.days[k]) ? o.days[k].map(cleanEntry).filter(Boolean) : [];
+      if (list.length) d.days[k] = list;
+    });
+    return d;
+  }
+  function loadDiary(storage) {
+    var raw = null, d = null;
+    try { raw = storage.getItem(DIARY_KEY); if (raw) d = readDiary(JSON.parse(raw)); } catch (e) { /* 下面会把读不懂的原样留一份 */ }
+    if (raw && !d) { try { storage.setItem(DIARY_KEY + '-broken', raw); } catch (e2) { /* 存不下就算了 */ } }
+    return d || emptyDiary();
+  }
+  function saveDiary(storage, d) {
+    try { storage.setItem(DIARY_KEY, JSON.stringify({ v: 1, goal: d.goal, days: d.days })); return true; } catch (e) { return false; }
+  }
+
+  function addEntries(d, day, list) {
+    var added = list.map(cleanEntry).filter(Boolean);
+    if (added.length) d.days[day] = (d.days[day] || []).concat(added);
+    return added;
+  }
+  // 拿掉一条，返回它和原来的位置，撤销时用 putEntry 放回去。
+  function takeEntry(d, day, id) {
+    var list = d.days[day] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) {
+      var one = list.splice(i, 1)[0];
+      if (!list.length) delete d.days[day];
+      return { entry: one, at: i };
+    }
+    return null;
+  }
+  function putEntry(d, day, entry, at) {
+    var list = d.days[day] = d.days[day] || [];
+    list.splice(clamp(at, 0, list.length), 0, entry);
+  }
+  function changeEntry(d, day, id, to) {
+    var list = d.days[day] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) {
+      var one = cleanEntry({ id: id, meal: to.meal, name: to.name, detail: to.detail == null ? list[i].detail : to.detail, kcal: to.kcal });
+      if (one) list[i] = one;
+      return !!one;
+    }
+    return false;
+  }
+  function sumKcal(list) { return list.reduce(function (s, x) { return s + x.kcal; }, 0); }
+  function dayTotal(d, day) { return sumKcal(d.days[day] || []); }
+  // 按早、午、晚、加餐分开，空的不给。
+  function dayMeals(d, day) {
+    return EAT.map(function (m) {
+      var list = (d.days[day] || []).filter(function (x) { return x.meal === m; });
+      return { meal: m, items: list, kcal: sumKcal(list) };
+    }).filter(function (g) { return g.items.length; });
+  }
+  // 到 end 为止的 n 天，早的在前。avg 只算有记录的日子。
+  function lastDays(d, end, n) {
+    var list = [], got;
+    for (var i = n - 1; i >= 0; i--) {
+      var k = shiftDay(end, -i);
+      list.push({ day: k, kcal: dayTotal(d, k), count: (d.days[k] || []).length });
+    }
+    got = list.filter(function (x) { return x.count; });
+    return { list: list, recorded: got.length, avg: got.length ? Math.round(sumKcal(got) / got.length) : 0 };
+  }
+  function goalState(goal, kcal) {
+    var gap = goal - kcal;
+    return { ratio: clamp(kcal / goal, 0, 1), over: gap < 0, text: gap > 0 ? '离目标 ' + goal + ' 千卡还差 ' + gap + ' 千卡' : gap < 0 ? '比目标 ' + goal + ' 千卡多 ' + (-gap) + ' 千卡' : '正好到目标 ' + goal + ' 千卡' };
+  }
+
+  // 备份是一段看得懂的文字，一行一条；恢复时把整段贴回来。
+  var BACKUP_HEAD = '食物热量 · 饮食记录备份（恢复时整段粘贴，不要改格式）';
+  function diaryText(d) {
+    var out = [BACKUP_HEAD];
+    if (d.goal) out.push('目标 ' + d.goal);
+    Object.keys(d.days).sort().forEach(function (k) {
+      out.push(k);
+      d.days[k].forEach(function (x) { out.push([x.meal, x.name, x.detail, x.kcal].join('|')); });
+    });
+    return out.join('\n');
+  }
+  // 已经有的不会重复加：同一天里一模一样的，以多的那边的条数为准。返回加了几条、涉及几天；读不出东西就返回 null。
+  function restoreDiary(d, text) {
+    var day = '', got = {}, goal = 0, found = false, added = 0, days = 0;
+    function sign(x) { return [x.meal, x.name, x.detail, x.kcal].join('|'); }
+    String(text == null ? '' : text).split(/\r?\n/).forEach(function (line) {
+      line = line.trim();
+      var m = /^目标\s*(\d+)$/.exec(line), f = line.split('|');
+      if (m) { goal = cleanGoal(m[1]); found = found || goal > 0; return; }
+      if (dayDate(line)) { day = line; return; }
+      if (!day || f.length !== 4 || EAT.indexOf(f[0]) < 0) return;
+      var one = cleanEntry({ meal: f[0], name: f[1], detail: f[2], kcal: f[3] });
+      if (one) { (got[day] = got[day] || []).push(one); found = true; }
+    });
+    if (!found) return null;
+    Object.keys(got).forEach(function (k) {
+      var have = (d.days[k] || []).map(sign), fresh = got[k].filter(function (x) {
+        var at = have.indexOf(sign(x));
+        if (at >= 0) have.splice(at, 1);
+        return at < 0;
+      });
+      if (fresh.length) { d.days[k] = (d.days[k] || []).concat(fresh); added += fresh.length; days++; }
+    });
+    if (!d.goal) d.goal = goal;
+    return { added: added, days: days };
+  }
   /* ---------- 识图服务 ---------- */
 
   // 排在第一个的是默认用的服务，设置里直接显示；其余的收在“换用其他识图服务”里。
@@ -1096,6 +2766,8 @@ var Logic = (function () {
   function configProblem(s) {
     var c = activeConfig(s);
     if (!c.key) return '还没有填密钥。';
+    // 控制台列表里显示的密钥常常中间被星号遮住，复制那串是用不了的
+    if (/[*…•●·]|\.\.\./.test(c.key)) return '密钥里有星号或省略号，看起来复制成了中间被遮住的样子。请在控制台点密钥旁边的复制按钮，复制完整的密钥再粘贴。';
     if (/[^\x21-\x7e]/.test(c.key)) return '密钥里有不该出现的字符（比如中文），请重新复制粘贴一次。';
     if (c.id === 'custom') {
       if (!/^https?:\/\/\S+$/i.test(c.base)) return '接口地址要填完整，以 https:// 开头。';
@@ -1104,6 +2776,12 @@ var Logic = (function () {
     return '';
   }
   function isReady(s) { return !configProblem(s); }
+  // 只说位数和开头结尾各 4 位，方便和控制台里的密钥对一下，不显示完整的密钥。
+  function keyHint(v) {
+    var k = cleanKey(v);
+    if (!k) return '';
+    return '已填 ' + k.length + ' 位' + (k.length >= 12 ? '，开头 ' + k.slice(0, 4) + '，结尾 ' + k.slice(-4) : '');
+  }
 
   var SYSTEM_PROMPT = [
     '你是一名细心的营养师，帮用户估算食物热量。用户会发来一张食物照片，或者一段文字描述。',
@@ -1342,7 +3020,7 @@ var Logic = (function () {
   }
   function quietError(cfg, kind, hasImage) {
     if (kind === 'offline') return networkError(cfg);
-    if (kind === 'rejected') return '豆包拒绝了这次请求，而且不让网页看到原因。最常见的是：密钥不对（重新复制粘贴一次）；模型还没有在火山方舟的“开通管理”里开通，或者模型名不对；账户欠费或没有可用额度。';
+    if (kind === 'rejected') return '豆包拒绝了这次请求，没让网页看到原因。最常见的是密钥没粘对：到设置里把密钥删掉，重新粘贴完整的（不能带星号），再点“测试连接”。其次是模型没在火山方舟的“开通管理”里开通，或者账户欠费、没有可用额度。';
     if (kind === 'stalled') return '豆包忙了一阵，最后没有把结果交给网页，也没说原因。多半是它那边暂时出了问题或者太忙，请过一会儿再试；一直这样的话，到火山方舟控制台看看账户和模型的状态。';
     if (kind === 'open') {
       return hasImage
@@ -1380,11 +3058,17 @@ var Logic = (function () {
   }
 
   return {
-    FOODS: FOODS, CATS: CATS, PROVIDERS: PROVIDERS, SETTINGS_KEY: SETTINGS_KEY, SYSTEM_PROMPT: SYSTEM_PROMPT, RESULT_SCHEMA: RESULT_SCHEMA,
+    FOODS: FOODS, CATS: CATS, SNACK_CAT: SNACK_CAT, SNACK_KINDS: SNACK_KINDS, foodChips: foodChips, foodNote: foodNote, PROVIDERS: PROVIDERS, SETTINGS_KEY: SETTINGS_KEY, SYSTEM_PROMPT: SYSTEM_PROMPT, RESULT_SCHEMA: RESULT_SCHEMA,
     norm: norm, parseQty: parseQty, search: search, sameUnit: sameUnit, initialGrams: initialGrams, kcalOf: kcalOf, kj: kj, amountText: amountText,
     MEAL_CAT: MEAL_CAT, MEAL_PROBLEMS: MEAL_PROBLEMS, mealParts: mealParts, mealKcal: mealKcal, mealGrams: mealGrams, mealFactor: mealFactor, servingText: servingText,
+    SHOPS: SHOPS, SHOP_ITEMS: SHOP_ITEMS, SHOP_CATS: SHOP_CATS, SHOP_SRC: SHOP_SRC, SHOP_PROBLEMS: SHOP_PROBLEMS,
+    readShopQuery: readShopQuery, pickSpec: pickSpec, shopState: shopState, shopKcal: shopKcal, shopSpec: shopSpec, shopCount: shopCount, shopNote: shopNote, shopUnmet: shopUnmet,
+    parseLabel: parseLabel, labelEnergy: labelEnergy, labelChips: labelChips,
+    DIARY_KEY: DIARY_KEY, EAT: EAT, dayKey: dayKey, dayDate: dayDate, shiftDay: shiftDay, monthDay: monthDay, dayText: dayText, weekDay: weekDay, mealNow: mealNow,
+    loadDiary: loadDiary, saveDiary: saveDiary, cleanEntry: cleanEntry, cleanGoal: cleanGoal, addEntries: addEntries, takeEntry: takeEntry, putEntry: putEntry,
+    changeEntry: changeEntry, dayTotal: dayTotal, dayMeals: dayMeals, lastDays: lastDays, goalState: goalState, diaryText: diaryText, restoreDiary: restoreDiary,
     providerById: providerById, defaultSettings: defaultSettings, loadSettings: loadSettings, saveSettings: saveSettings,
-    cleanKey: cleanKey, activeConfig: activeConfig, configProblem: configProblem, isReady: isReady,
+    cleanKey: cleanKey, activeConfig: activeConfig, configProblem: configProblem, isReady: isReady, keyHint: keyHint,
     photoPrompt: photoPrompt, textPrompt: textPrompt, buildRequest: buildRequest, readReply: readReply,
     extractJson: extractJson, normalizeResult: normalizeResult, callAi: callAi, diagnose: diagnose
   };
@@ -1425,11 +3109,13 @@ var Logic = (function () {
     return s;
   }
 
-  // 有些浏览器（比如无痕模式）不让存东西，那就只在这次打开期间记着。
+  // 有些浏览器（比如无痕模式）不让存东西，那就只在这次打开期间记着（storeKept 是 false）。
+  var storeKept = true;
   var store = (function () {
     try { var s = window.localStorage; s.getItem('_'); return s; }
     catch (e) {
       var m = {};
+      storeKept = false;
       return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } };
     }
   })();
@@ -1439,6 +3125,9 @@ var Logic = (function () {
   var cat = L.CATS[0];
   var photo = { status: 'idle', dataUrl: '', base64: '', mime: 'image/jpeg', result: null, error: '', seq: 0 };
   var ask = { q: '', status: 'idle', result: null, error: '', seq: 0 };
+  var brand = {};       // 每一类店上次看的是哪一家，零食上次看的是哪一小类
+  var viewDay = null;   // 饮食记录正在看哪一天，null 是今天
+  var recDay = null;    // 从某一天点“加”过来补记时，记到那一天；null 是今天
   var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
   function doFetch(url, opts) { return window.fetch(url, opts); }
@@ -1446,21 +3135,25 @@ var Logic = (function () {
 
   /* ---------- 小部件 ---------- */
 
-  function stepper(value, unit, onChange) {
-    var last = value;
-    var input = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '5000', step: '1', 'aria-label': '份量（' + unit + '）' });
+  // opt 不给就是按克数用的：1–5000 的整数，数越大一步越大。按包、按片算时给 { min: 0.5, max: 99, step: 0.5 }；
+  // 再给 round: 0.1 就是加减一次还是半份，但可以自己输入 0.3 这样的数。
+  function stepper(value, unit, onChange, opt) {
+    opt = opt || {};
+    var min = opt.min || 1, max = opt.max || 5000, fixed = opt.step || 0, round = opt.round || fixed || 1, last = value;
+    var input = h('input', { type: 'number', inputmode: fixed && fixed < 1 ? 'decimal' : 'numeric', min: String(min), max: String(max), step: String(round), 'aria-label': '份量（' + unit + '）' });
     input.value = String(value);
     function cur() { var v = parseFloat(input.value); return v > 0 ? v : 0; }
     function set(v, typing) {
-      v = Math.max(1, Math.min(5000, Math.round(v)));
+      v = Math.round(Math.round(v / round) * round * 10) / 10;
+      v = Math.max(min, Math.min(max, v));
       last = v;
       if (!typing) input.value = String(v);
       onChange(v);
     }
-    function stepOf(v) { return v < 60 ? 5 : (v < 300 ? 10 : 50); }
+    function stepOf(v) { return fixed || (v < 60 ? 5 : (v < 300 ? 10 : 50)); }
     var minus = h('button', { type: 'button', 'aria-label': '减少', text: '−', onclick: function () {
       var v = cur() || last, s = stepOf(v - 1), next = Math.ceil(v / s) * s - s;
-      set(next < 1 ? 1 : next);
+      set(next < (fixed || min) ? Math.min(v, fixed || min) : next);
     } });
     var plus = h('button', { type: 'button', 'aria-label': '增加', text: '+', onclick: function () {
       var v = cur() || last, s = stepOf(v);
@@ -1494,7 +3187,7 @@ var Logic = (function () {
         h('p', { class: 'muted', text: result.tip || '换一张更清楚的照片，或者换个说法再试。' }));
       return wrap;
     }
-    var items = result.items.map(function (x) { return { name: x.name, grams: x.grams, kcal100: x.kcal100, note: x.note }; });
+    var items = result.items;   // 直接改在结果上，切到别的标签页再回来，改过的克数还在
     var totalNum = h('strong', { class: 'total-num' }), totalKj = h('span', { class: 'muted small' });
     var list = h('div', { class: 'ai-list' });
     function paintTotal() {
@@ -1525,12 +3218,15 @@ var Logic = (function () {
       h('div', { class: 'total' }, h('span', { class: 'total-label', text: items.length > 1 ? '合计约' : '约' }), totalNum, h('span', { class: 'total-unit', text: '千卡' }), totalKj),
       list);
     if (result.tip) wrap.append(h('p', { class: 'tip', text: result.tip }));
-    wrap.append(h('p', { class: 'fine', text: fine }));
+    wrap.append(h('p', { class: 'fine', text: fine }), recBar(function () {
+      return items.map(function (it) { return { name: it.name, detail: it.grams + ' 克', kcal: L.kcalOf(it.kcal100, it.grams) }; });
+    }));
     paintList(); paintTotal();
     return wrap;
   }
 
-  function foodRow(food, grams, open) {
+  // unit 是搜索里写的、或者刚点的那个单位：说“一包”就写成 1 包，不写成 12 片。
+  function foodRow(food, grams, open, unit) {
     var u = food.ml ? '毫升' : '克';
     var kcalEl = h('strong'), amtEl = h('span'), kjEl = null, st = null, built = false;
     var head = h('button', { class: 'food-head', type: 'button', 'aria-expanded': open ? 'true' : 'false' },
@@ -1541,22 +3237,23 @@ var Logic = (function () {
     function paint() {
       var k = L.kcalOf(food.kcal, grams);
       kcalEl.textContent = k + ' 千卡';
-      amtEl.textContent = L.amountText(food, grams);
+      amtEl.textContent = L.amountText(food, grams, unit);
       if (kjEl) kjEl.textContent = '约 ' + L.kj(k) + ' 千焦';
     }
     function setGrams(g) { grams = g; st.setValue(g); paint(); }
     function build() {
       built = true;
-      var quick = h('div', { class: 'quick' });
-      [[0.5, '半' + food.unit], [1, '1 ' + food.unit], [2, '2 ' + food.unit]].forEach(function (c) {
-        quick.append(h('button', { class: 'chip', type: 'button', text: c[1], onclick: function () { setGrams(Math.max(1, Math.round(food.amount * c[0]))); } }));
+      var quick = h('div', { class: 'quick' }), note = L.foodNote(food);
+      L.foodChips(food).forEach(function (c) {
+        quick.append(h('button', { class: 'chip', type: 'button', text: c.text, onclick: function () { unit = c.unit; setGrams(c.grams); } }));
       });
-      if (food.amount !== 100 && food.amount !== 50 && food.amount !== 200) {
-        quick.append(h('button', { class: 'chip', type: 'button', text: '100 ' + u, onclick: function () { setGrams(100); } }));
-      }
       st = stepper(grams, u, function (v) { grams = v; paint(); });
       kjEl = h('span', { class: 'muted small' });
       body.append(quick, h('div', { class: 'calc' }, st, kjEl));
+      if (note) body.append(h('p', { class: 'fine', text: note }));
+      body.append(recBar(function () {
+        return [{ name: food.name, detail: L.amountText(food, grams, unit), kcal: L.kcalOf(food.kcal, grams) }];
+      }));
     }
     head.addEventListener('click', function () {
       var opening = body.hidden;
@@ -1614,7 +3311,8 @@ var Logic = (function () {
       list = h('div', { class: 'parts' });
       sumEl = h('p', { class: 'parts-sum' });
       body.append(quick, list, sumEl,
-        h('p', { class: 'fine', text: '按常见做法估的，各家的分量和用油不一样。可以照实际改克数，没吃的那样点 × 去掉。' }));
+        h('p', { class: 'fine', text: '按常见做法估的，各家的分量和用油不一样。可以照实际改克数，没吃的那样点 × 去掉。' }),
+        recBar(function () { return parts.length ? [{ name: meal.name, detail: amtEl.textContent, kcal: L.mealKcal(parts) }] : []; }));
       paintList();
     }
     head.addEventListener('click', function () {
@@ -1629,21 +3327,195 @@ var Logic = (function () {
     return h('div', { class: 'food' }, head, body);
   }
 
-  // 列表里的一行：套餐和单样食物分开画。qty 是搜索里拆出来的份量（没有就是 null）。
-  function row(food, qty, open) {
-    return food.parts ? mealRow(food, L.mealFactor(food, qty), open) : foodRow(food, L.initialGrams(food, qty), open);
+  // 连锁店的品：展开后选冷热、杯型、甜度、加料和数量。opts 是搜索里写的选项，withBrand 是名字前面要不要带店名。
+  function shopRow(item, opts, open, withBrand) {
+    var st = L.shopState(item, opts), built = false, kjEl = null, marks = [];
+    var kcalEl = h('strong'), amtEl = h('span'), subEl = h('span', { class: 'food-sub' });
+    var head = h('button', { class: 'food-head', type: 'button', 'aria-expanded': open ? 'true' : 'false' },
+      h('span', { class: 'food-main' }, h('span', { class: 'food-name', text: (withBrand ? item.shop.name + ' · ' : '') + item.name }), subEl),
+      h('span', { class: 'food-side' }, kcalEl, amtEl));
+    var body = h('div', { class: 'food-body' });
+    body.hidden = !open;
+    function paint() {
+      var k = L.shopKcal(item, st), spec = L.shopSpec(item, st), src = L.SHOP_SRC[item.src][0];
+      kcalEl.textContent = k + ' 千卡';
+      amtEl.textContent = L.shopCount(item, st);
+      subEl.textContent = spec ? spec + (item.src === '估' ? ' · ' + src : '') : src;
+      if (kjEl) kjEl.textContent = '约 ' + L.kj(k) + ' 千焦';
+      marks.forEach(function (f) { f(); });
+    }
+    // 一排选项：on(i) 说第 i 个选中没有，pick(i) 是点了以后怎么改
+    function options(label, names, on, pick) {
+      var box = h('div', { class: 'quick', role: 'group', 'aria-label': label });
+      names.forEach(function (n, i) {
+        var b = h('button', { class: 'chip', type: 'button', text: n, onclick: function () { pick(i); paint(); } });
+        marks.push(function () { b.setAttribute('aria-pressed', on(i) ? 'true' : 'false'); });
+        box.append(b);
+      });
+      body.append(h('div', { class: 'opt' }, h('span', { class: 'opt-label', text: label }), box));
+    }
+    function build() {
+      built = true;
+      var miss = L.shopUnmet(item, opts);
+      if (miss.length) body.append(h('p', { class: 'tip', text: '没查到' + miss.map(function (w) { return '“' + w + '”'; }).join('') + '的数，先按现有的算。' }));
+      if (item.temps.length > 1) options('冷热', item.temps, function (i) { return st.spec.temp === item.temps[i]; }, function (i) { st.spec = L.pickSpec(item, item.temps[i], st.spec.size, 'temp'); });
+      if (item.sizes.length > 1) options(item.unit === '杯' ? '杯型' : /[大中小]/.test(item.sizes.join('')) ? '大小' : '部位', item.sizes,
+        function (i) { return st.spec.size === item.sizes[i]; }, function (i) { st.spec = L.pickSpec(item, st.spec.temp, item.sizes[i], 'size'); });
+      if (item.sugars.length > 1) options('甜度', item.sugars.map(function (g) { return g.name; }), function (i) { return st.sugar === i; }, function (i) { st.sugar = i; });
+      if (item.adds.length) options('加料', item.adds.map(function (a) { return a.name + ' +' + a.kcal; }), function (i) { return st.adds[i]; }, function (i) { st.adds[i] = !st.adds[i]; });
+      kjEl = h('span', { class: 'muted small' });
+      body.append(
+        h('div', { class: 'opt num' }, h('span', { class: 'opt-label', text: '数量' }),
+          h('div', { class: 'calc' }, stepper(st.count, item.unit, function (v) { st.count = v; paint(); }, { min: 0.1, max: 99, step: 0.5, round: 0.1 }), kjEl)),
+        h('p', { class: 'fine', text: '来源：' + L.shopNote(item) }),
+        recBar(function () {
+          var spec = L.shopSpec(item, st), n = L.shopCount(item, st);
+          return [{ name: item.shop.name + ' ' + item.name, detail: spec ? spec + (st.count === 1 ? '' : ' · ' + n) : n, kcal: L.shopKcal(item, st) }];
+        }));
+    }
+    head.addEventListener('click', function () {
+      var opening = body.hidden;
+      if (opening && !built) build();
+      body.hidden = !opening;
+      head.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      paint();
+    });
+    if (open) build();
+    paint();
+    return h('div', { class: 'food' }, head, body);
+  }
+  // 一家店的开头：来源和这家店要注意的地方。
+  function shopIntro(shop) {
+    return h('div', null,
+      h('p', { class: 'sec', text: shop.name + ' · 点开能改规格和数量' }),
+      h('p', { class: 'shop-note', text: L.SHOP_SRC[shop.src][1] + shop.note }));
+  }
+
+  // 列表里的一行：连锁店的品、套餐和单样食物分开画。qty 是搜索里拆出来的份量（没有就是 null）。
+  function row(food, qty, open, opts, withBrand) {
+    if (food.shop) return shopRow(food, opts, open, withBrand);
+    return food.parts ? mealRow(food, L.mealFactor(food, qty), open) : foodRow(food, L.initialGrams(food, qty), open, qty && qty.unit);
+  }
+
+  // 包装上的营养成分表：照上面写的能量和吃了多少直接算，吃了多少还能改。
+  function packCard(lab) {
+    var eaten = lab.eaten, quick = null, chips = L.labelChips(lab);
+    var totalNum = h('strong', { class: 'total-num' }), totalKj = h('span', { class: 'muted small' });
+    function paint() {
+      var e = L.labelEnergy(lab, eaten);
+      totalNum.textContent = String(e.kcal);
+      totalKj.textContent = '约 ' + e.kj + ' 千焦';
+    }
+    var st = stepper(eaten, lab.perUnit, function (v) { eaten = v; paint(); }, lab.count ? { min: 0.5, max: 99, step: 0.5 } : null);
+    if (chips.length) {
+      quick = h('div', { class: 'quick' });
+      chips.forEach(function (c) {
+        quick.append(h('button', { class: 'chip', type: 'button', text: c.text, onclick: function () { eaten = c.value; st.setValue(c.value); paint(); } }));
+      });
+    }
+    // 说明按逗号分段，换行只在逗号后面，不会把“110 千卡”拆成两行
+    var basis = h('p', { class: 'pack-basis' });
+    lab.basis.split('，').forEach(function (s, i, a) { basis.append(h('span', { text: s + (i < a.length - 1 ? '，' : '') })); });
+    var card = h('div', { class: 'card pack' },
+      h('div', { class: 'ai-title', text: '按包装上的数算' + (lab.name ? '：' + lab.name : '') }),
+      h('div', { class: 'total' }, h('span', { class: 'total-label', text: '约' }), totalNum, h('span', { class: 'total-unit', text: '千卡' }), totalKj),
+      quick,
+      h('div', { class: 'calc' }, h('span', { class: 'calc-label', text: lab.perUnit === '毫升' ? '喝了' : '吃了' }), st),
+      basis,
+      lab.tip ? h('p', { class: 'tip', text: lab.tip }) : null,
+      h('p', { class: 'fine', text: '按 1 千卡 = 4.184 千焦换算。' }),
+      recBar(function () { return [{ name: lab.name || '包装食品', detail: eaten + ' ' + lab.perUnit, kcal: L.labelEnergy(lab, eaten).kcal }]; }));
+    paint();
+    return card;
+  }
+
+  /* ---------- 记下来 ---------- */
+
+  function today() { return L.dayKey(new Date()); }
+  // 自己选过哪一餐，接下来 20 分钟里都先选着它（补记午饭的几样时不用每样都改）；不然按钟点猜。
+  var mealPick = { meal: '', at: 0 };
+  function mealGuess() { return mealPick.meal && Date.now() - mealPick.at < 20 * 60000 ? mealPick.meal : L.mealNow(new Date()); }
+  function mealSelect(value) {
+    var s = h('select', { class: 'input', 'aria-label': '哪一餐' });
+    L.EAT.forEach(function (m) { s.append(h('option', { value: m, text: m, selected: m === value })); });
+    return s;
+  }
+  function recText() { return '记到' + L.dayText(recDay || today(), today()); }
+  // 每个结果下面的“哪一餐 + 记到今天”。get() 返回要记的几样：[{ name, detail, kcal }]
+  function recBar(get) {
+    var sel = mealSelect(mealGuess()), btn = h('button', { class: 'btn small primary rec-btn', type: 'button', text: recText() }), timer = 0;
+    sel.addEventListener('change', function () { mealPick = { meal: sel.value, at: Date.now() }; });
+    btn.addEventListener('click', function () {
+      if (timer || !record(get(), sel.value)) return;
+      // 停一下再恢复，免得连点两下记成两份
+      btn.textContent = '已记下'; btn.classList.add('done');
+      timer = setTimeout(function () { timer = 0; btn.textContent = recText(); btn.classList.remove('done'); }, 1500);
+    });
+    return h('div', { class: 'rec' }, sel, btn);
+  }
+
+  var NOT_SAVED = '这个浏览器不让保存（可能开着无痕模式，或者存储空间满了），没有记下来。';
+  // 每次都先重新读一遍再改，别的窗口里刚记的不会被盖掉。
+  function editDiary(change) {
+    var d = L.loadDiary(store), r = change(d);
+    return r && L.saveDiary(store, d) ? r : null;
+  }
+  function record(list, meal, on) {
+    var day = on || recDay || today(), ids = null, added;
+    if (!list.length) { toast('没有可以记的。'); return false; }
+    added = editDiary(function (d) {
+      return L.addEntries(d, day, list.map(function (x) { return { meal: meal, name: x.name, detail: x.detail, kcal: x.kcal }; }));
+    });
+    if (!added) { toast(NOT_SAVED); return false; }
+    ids = added.map(function (x) { return x.id; });
+    var when = L.dayText(day, today()), kept = storeKept ? '' : '。这个浏览器不让保存，关掉页面就没了';
+    toast((added.length > 1 ? '已把 ' + added.length + ' 样' : '已') + '记到' + when + meal + '，' + when + '共 ' + L.dayTotal(L.loadDiary(store), day) + ' 千卡' + kept, {
+      undo: function () {
+        editDiary(function (d) { ids.forEach(function (id) { L.takeEntry(d, day, id); }); return true; });
+        if (tab === 'diary') renderDiary();
+        toast('已撤销');
+      },
+      day: day
+    });
+    return true;
+  }
+
+  // 屏幕底下的提示。more 里有 undo 就给“撤销”，有 day 就给“看记录”。
+  var toastTimer = 0, toastMore = null;
+  function toast(text, more) {
+    toastMore = more || {};
+    $('#toastText').textContent = text;
+    show($('#toastUndo'), !!toastMore.undo);
+    show($('#toastGo'), !!toastMore.day && tab !== 'diary');
+    show($('#toast'), true);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, toastMore.undo ? 7000 : 4000);
+  }
+  function hideToast() { clearTimeout(toastTimer); show($('#toast'), false); }
+
+  // 补记的是哪一天，写在最上面；按钮上的字跟着变。
+  function setRecDay(day) {
+    recDay = day && day < today() ? day : null;
+    paintRecDay();
+  }
+  function paintRecDay() {
+    show($('#recNote'), !!recDay && tab !== 'diary');
+    if (recDay) $('#recNoteText').textContent = '正在补记 ' + L.monthDay(recDay, today()) + ' ' + L.weekDay(recDay) + ' 的饮食';
+    Array.prototype.forEach.call(document.querySelectorAll('.rec-btn:not(.done)'), function (b) { b.textContent = recText(); });
   }
 
   /* ---------- 标签页 ---------- */
 
+  var TABS = { photo: ['#tabPhoto', '#viewPhoto', renderPhoto], search: ['#tabSearch', '#viewSearch', renderSearch], diary: ['#tabDiary', '#viewDiary', renderDiary] };
   function setTab(name) {
-    tab = name === 'search' ? 'search' : 'photo';
-    $('#tabPhoto').setAttribute('aria-selected', tab === 'photo' ? 'true' : 'false');
-    $('#tabSearch').setAttribute('aria-selected', tab === 'search' ? 'true' : 'false');
-    show($('#viewPhoto'), tab === 'photo');
-    show($('#viewSearch'), tab === 'search');
-    store.setItem(TAB_KEY, tab);
-    if (tab === 'photo') renderPhoto(); else renderSearch();
+    tab = TABS[name] ? name : 'photo';
+    Object.keys(TABS).forEach(function (k) {
+      $(TABS[k][0]).setAttribute('aria-selected', k === tab ? 'true' : 'false');
+      show($(TABS[k][1]), k === tab);
+    });
+    try { store.setItem(TAB_KEY, tab); } catch (e) { /* 存不了就下次从头开始 */ }
+    paintRecDay();
+    TABS[tab][2]();
   }
 
   /* ---------- 拍照识别 ---------- */
@@ -1755,15 +3627,30 @@ var Logic = (function () {
 
   /* ---------- 文字搜索 ---------- */
 
-  function buildCats() {
-    var box = $('#cats');
-    L.CATS.forEach(function (c) {
-      box.append(h('button', { class: 'chip', type: 'button', text: c, 'aria-pressed': c === cat ? 'true' : 'false', onclick: function () {
-        cat = c;
-        Array.prototype.forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', b.textContent === cat ? 'true' : 'false'); });
+  // 一排只能选一个的按钮
+  function pickRow(box, names, cur, pick) {
+    box.replaceChildren();
+    names.forEach(function (n) {
+      box.append(h('button', { class: 'chip', type: 'button', text: n, 'aria-pressed': n === cur ? 'true' : 'false', onclick: function (e) {
+        Array.prototype.forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false'); });
+        pick(n);
         renderSearch();
+        var on = $('#brands .chip[aria-pressed="true"]');   // 换了大类，上次看的那家店可能在屏幕外面
+        if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       } }));
     });
+  }
+  function buildCats() {
+    pickRow($('#cats'), L.CATS, cat, function (c) { cat = c; buildBrands(); });
+  }
+  function shopsOf(c) { return L.SHOPS.filter(function (s) { return s.cat === c; }); }
+  // 第二排：三类店里是店名，零食里是小类，别的分类没有。
+  function subsOf(c) { return c === L.SNACK_CAT ? L.SNACK_KINDS : shopsOf(c).map(function (s) { return s.name; }); }
+  function buildBrands() {
+    var names = subsOf(cat);
+    if (names.length) brand[cat] = brand[cat] || names[0];
+    $('#brands').setAttribute('aria-label', cat === L.SNACK_CAT ? '零食种类' : '店名');
+    pickRow($('#brands'), names, brand[cat], function (n) { brand[cat] = n; });
   }
 
   function askAi(raw) {
@@ -1798,12 +3685,24 @@ var Logic = (function () {
     var out = $('#results');
     show($('#qClear'), !!raw);
     show($('#cats'), !raw);
+    show($('#brands'), !raw && subsOf(cat).length > 0);
+    show($('#qTip'), !raw);
     out.replaceChildren();
-    if (!raw) {
-      out.append(h('p', { class: 'sec', text: cat + (cat === L.MEAL_CAT ? ' · 点开看组成，每样的克数都能改' : ' · 点一下可以改份量') }));
-      L.FOODS.forEach(function (f) { if (f.cat === cat) out.append(row(f, null, false)); });
+    if (!raw && L.SHOP_CATS.indexOf(cat) >= 0) {
+      var shop = shopsOf(cat).filter(function (s) { return s.name === brand[cat]; })[0];
+      out.append(shopIntro(shop));
+      shop.items.forEach(function (it) { out.append(row(it, null, false)); });
       return;
     }
+    if (!raw) {
+      var sub = cat === L.SNACK_CAT ? brand[cat] : '';
+      out.append(h('p', { class: 'sec', text: (sub || cat) + (cat === L.MEAL_CAT ? ' · 点开看组成，每样的克数都能改' : ' · 点一下可以改份量') }));
+      L.FOODS.forEach(function (f) { if (f.cat === cat && (!sub || f.kind === sub)) out.append(row(f, null, false)); });
+      return;
+    }
+    // 照着包装输入的能量就直接算，不再去食物库里找，也不用 AI 估
+    var lab = L.parseLabel(raw);
+    if (lab) { out.append(packCard(lab)); return; }
     var asked = ask.q === raw && ask.status !== 'idle';
     if (asked) {
       var card = h('div', { class: 'card' });
@@ -1815,13 +3714,207 @@ var Logic = (function () {
     var r = L.search(raw);
     if (!r.items.length) {
       if (!asked) out.append(h('p', { class: 'msg info', text: '内置的食物库里没有“' + raw + '”。' }));
+      if (/\d/.test(raw)) out.append(h('p', { class: 'fine', text: '包装上的数可以直接算：写上能量、按多少克算、吃了多少，如“1849kJ/100g 18g”。' }));
     } else {
-      out.append(h('p', { class: 'sec', text: r.strong ? '内置食物库 · 点一下可以改份量' : '没有完全对得上的，下面是相近的：' }));
+      var none = '没有收录' + (r.shop ? r.shop.name : '') + '的“' + r.name + '”，下面是', kind = '';
+      if (r.miss) out.append(h('p', { class: 'msg info', text: none + (r.miss === 'food' ? '一般做法的数。' : r.miss === 'near' ? '店里相近的。' : '店里有的。') }));
+      else if (!r.strong) out.append(h('p', { class: 'sec', text: '没有完全对得上的，下面是相近的：' }));
+      if (r.all) out.append(shopIntro(r.shop));
       r.items.forEach(function (x, i) {
-        out.append(row(x.food, r.qty, i === 0 && r.strong && !asked));
+        var k = x.food.shop ? 'shop' : 'food';
+        // 单样食物在前、连锁店的在后，各写一个小标题
+        if (r.strong && !r.all && k !== kind) out.append(h('p', { class: 'sec', text: k === 'shop' ? '连锁店 · 点开能改规格和数量' : '内置食物库 · 点一下可以改份量' }));
+        kind = k;
+        out.append(row(x.food, r.qty, i === 0 && r.strong && !r.all && !asked, x.opts, true));
       });
+      if (r.more) out.append(h('p', { class: 'fine', text: '还有 ' + r.more + ' 条没列出来。写得具体一点，或者加上店名、牌子，会更准。' }));
     }
     if (!asked) out.append(askBlock(raw));
+  }
+
+  /* ---------- 饮食记录 ---------- */
+
+  var editing = '';       // 正在改的那一条的 id
+  var goalOpen = false;   // 正在设每日目标
+
+  function curDay() { return viewDay || today(); }
+  function goDay(day) {
+    viewDay = day && day < today() ? day : null;
+    editing = ''; goalOpen = false;
+    showHand(false);
+    renderDiary();
+  }
+  function renderDiary() {
+    if (viewDay && viewDay >= today()) viewDay = null;
+    var t = today(), day = curDay(), d = L.loadDiary(store), name = L.dayText(day, t), date = L.monthDay(day, t);
+    $('#dayName').textContent = name;
+    $('#dayFull').textContent = (name === date ? '' : date + ' ') + L.weekDay(day);
+    $('#dayInput').max = t;
+    $('#dayInput').value = day;
+    $('#dayNext').disabled = day === t;
+    show($('#dayBack'), day !== t);
+    $('#diaryMsg').textContent = storeKept ? '' : '这个浏览器不让保存东西（可能开着无痕模式），关掉页面以后记录就没了。';
+    show($('#diaryMsg'), !storeKept);
+    renderSum(d, day, t);
+    renderMeals(d, day, t);
+    renderWeek(d, day, t);
+  }
+
+  function renderSum(d, day, t) {
+    var box = $('#daySum'), total = L.dayTotal(d, day);
+    box.replaceChildren(
+      h('div', { class: 'sum-top' }, h('span', { text: (day === t ? '今天' : '这天') + '一共' }),
+        h('button', { class: 'linkish', type: 'button', id: 'goalBtn', 'aria-expanded': goalOpen ? 'true' : 'false', text: d.goal ? '改每日目标' : '设每日目标', onclick: function () { goalOpen = !goalOpen; renderSum(L.loadDiary(store), day, t); $('#goalBtn').focus(); } })),
+      h('div', { class: 'total' }, h('strong', { class: 'total-num', text: String(total) }), h('span', { class: 'total-unit', text: '千卡' }), h('span', { class: 'muted small', text: '约 ' + L.kj(total) + ' 千焦' })));
+    if (d.goal) {
+      var g = L.goalState(d.goal, total), over = g.over ? ' over' : '';
+      box.append(
+        h('div', { class: 'meter' + over, role: 'meter', 'aria-label': '每日目标', 'aria-valuemin': '0', 'aria-valuemax': String(d.goal), 'aria-valuenow': String(Math.min(total, d.goal)), 'aria-valuetext': g.text }, h('i', { style: 'width:' + (g.ratio * 100).toFixed(1) + '%' })),
+        h('p', { class: 'meter-text' + over, text: g.text }));
+    }
+    if (goalOpen) box.append(goalForm(d.goal));
+  }
+  function goalForm(goal) {
+    var input = h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: '1', max: '99999', step: '1', 'aria-label': '每日目标（千卡）' });
+    var msg = h('p', { class: 'msg err', role: 'alert', hidden: true, text: '填一个大于 0 的数。' });
+    if (goal) input.value = String(goal);
+    function save(v) {
+      if (!editDiary(function (d) { d.goal = v; return true; })) { toast(NOT_SAVED); return; }
+      goalOpen = false;
+      renderDiary();
+    }
+    return h('form', { class: 'goal-form', novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var v = L.cleanGoal(input.value);
+      if (v) save(v); else show(msg, true);
+    } },
+      h('span', { text: '每天' }), input, h('span', { text: '千卡' }),
+      h('button', { class: 'btn small primary', type: 'submit', text: '保存' }),
+      goal ? h('button', { class: 'btn small', type: 'button', text: '不设了', onclick: function () { save(0); } }) : null, msg);
+  }
+
+  function field(label, el) { return h('label', { class: 'field' }, h('span', { text: label }), el); }
+  // 改一条，或者手动加一条（x 是 null）。save 收到的是整理好的一条。
+  function entryForm(x, save, cancel, drop) {
+    var name = h('input', { class: 'input', type: 'text', maxlength: '40', autocomplete: 'off', placeholder: '如：红烧排骨' });
+    var detail = h('input', { class: 'input', type: 'text', maxlength: '80', autocomplete: 'off', placeholder: '可不写' });
+    var kcal = h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: '0', max: '99999', step: '1' });
+    var sel = mealSelect(x ? x.meal : mealGuess()), msg = h('p', { class: 'msg err', role: 'alert', hidden: true });
+    if (x) { name.value = x.name; detail.value = x.detail; kcal.value = String(x.kcal); }
+    return h('form', { novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var one = L.cleanEntry({ name: name.value, detail: detail.value, kcal: kcal.value, meal: sel.value });
+      if (one) { save(one); return; }
+      msg.textContent = name.value.trim() ? '千卡要填一个数。' : '写一下吃了什么。';
+      show(msg, true);
+    } },
+      field('吃了什么', name),
+      h('div', { class: 'two' }, field('份量', detail), field('千卡', kcal)),
+      field('哪一餐', sel), msg,
+      h('div', { class: 'btn-row left' },
+        h('button', { class: 'btn small primary', type: 'submit', text: x ? '保存' : '记下来' }),
+        h('button', { class: 'btn small', type: 'button', text: '取消', onclick: cancel }),
+        drop ? h('button', { class: 'btn small drop-it', type: 'button', text: '删除', onclick: drop }) : null));
+  }
+
+  function renderMeals(d, day, t) {
+    var box = $('#dayMeals');
+    box.replaceChildren();
+    function redraw(id) {
+      renderMeals(L.loadDiary(store), day, t);
+      Array.prototype.forEach.call(box.querySelectorAll('.eat-row'), function (b) { if (b.getAttribute('data-id') === id) b.focus(); });
+    }
+    L.dayMeals(d, day).forEach(function (g) {
+      var card = h('div', { class: 'card eat' }, h('div', { class: 'eat-head' }, h('h3', { text: g.meal }), h('span', { text: g.kcal + ' 千卡' })));
+      g.items.forEach(function (x) {
+        var open = editing === x.id;
+        card.append(h('button', { class: 'eat-row', type: 'button', 'data-id': x.id, 'aria-expanded': open ? 'true' : 'false', onclick: function () { editing = open ? '' : x.id; redraw(x.id); } },
+          h('span', { class: 'food-main' }, h('span', { class: 'food-name', text: x.name }), x.detail ? h('span', { class: 'food-sub', text: x.detail }) : null),
+          h('strong', { text: x.kcal + ' 千卡' })));
+        if (open) card.append(h('div', { class: 'eat-form' }, entryForm(x, function (one) {
+          if (!editDiary(function (now) { return L.changeEntry(now, day, x.id, one); })) { toast(NOT_SAVED); return; }
+          editing = ''; renderDiary();
+        }, function () { editing = ''; redraw(x.id); }, function () {
+          var gone = editDiary(function (now) { return L.takeEntry(now, day, x.id); });
+          editing = ''; renderDiary();
+          if (gone) toast('已删除 ' + x.name, { undo: function () {
+            editDiary(function (now) { L.putEntry(now, day, gone.entry, gone.at); return true; });
+            if (tab === 'diary') renderDiary();
+            toast('已放回去');
+          } });
+        })));
+      });
+      box.append(card);
+    });
+    if (!box.children.length) box.append(h('p', { class: 'card eat-empty', text: day === t ? '今天还没有记。在搜索或拍照的结果下面点“记到今天”，就会出现在这里。' : '这天没有记录。' }));
+  }
+
+  // 手动加的那张小表单
+  function showHand(on) {
+    var box = $('#handForm');
+    box.replaceChildren();
+    show(box, on);
+    if (!on) return;
+    box.append(entryForm(null, function (one) {
+      if (record([one], one.meal, curDay())) { showHand(false); renderDiary(); }
+    }, function () { showHand(false); $('#addHand').focus(); }));
+    box.querySelector('input').focus();
+  }
+
+  // 最近 7 天：一天一行，横条是当天的总热量，虚线是每日目标；点一行就看那一天。
+  function renderWeek(d, day, t) {
+    var end = day >= L.shiftDay(t, -6) ? t : day, w = L.lastDays(d, end, 7), box = $('#week');
+    var top = w.list.reduce(function (m, x) { return Math.max(m, x.kcal); }, d.goal || 1), at = d.goal / top * 100;
+    show(box, w.recorded > 0);
+    box.replaceChildren(h('div', { class: 'week-top' },
+      h('h3', { text: end === t ? '最近 7 天' : L.monthDay(w.list[0].day, t) + ' 到 ' + L.monthDay(end, t) }),
+      h('span', { text: '平均每天 ' + w.avg + ' 千卡（' + w.recorded + ' 天有记录）' })));
+    if (d.goal) box.append(h('div', { class: 'wk wk-goal' }, h('span'), h('span', { class: 'wk-bar' }, h('b', { style: at > 50 ? 'right:' + (100 - at).toFixed(1) + '%' : 'left:' + at.toFixed(1) + '%', text: '目标 ' + d.goal }))));
+    w.list.forEach(function (x) {
+      box.append(h('button', {
+        class: 'wk', type: 'button', 'aria-current': x.day === day ? 'true' : null,
+        'aria-label': L.monthDay(x.day, t) + ' ' + L.weekDay(x.day) + '，' + (x.count ? x.kcal + ' 千卡' : '没有记录'),
+        onclick: function () { goDay(x.day); window.scrollTo(0, 0); }
+      },
+        h('span', { text: x.day === t ? '今天' : Number(x.day.slice(8)) + '日 ' + L.weekDay(x.day) }),
+        h('span', { class: 'wk-bar' }, x.count ? h('i', { style: 'width:' + (x.kcal / top * 100).toFixed(1) + '%' }) : '没记录', d.goal ? h('u', { style: 'left:' + at.toFixed(1) + '%' }) : null),
+        h('span', { class: 'wk-num', text: x.count ? String(x.kcal) : '' })));
+    });
+  }
+
+  function keepMsg(kind, text) {
+    var el = $('#keepMsg');
+    el.className = 'msg ' + kind;
+    el.textContent = text;
+    show(el, true);
+  }
+  // 先用浏览器的复制功能；不行就把文字放进框里选中再复制，还不行就让人自己长按复制。
+  function copyText(text) {
+    var box = $('#keepText');
+    function byHand() {
+      box.value = text;
+      box.focus(); box.select();
+      try { if (document.execCommand('copy')) { box.value = ''; box.blur(); return true; } } catch (e) { /* 留在框里让人自己复制 */ }
+      return false;
+    }
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return Promise.resolve(byHand());
+    return navigator.clipboard.writeText(text).then(function () { return true; }, byHand);
+  }
+  function copyDiary() {
+    var d = L.loadDiary(store), n = Object.keys(d.days).length;
+    if (!n) { keepMsg('info', '还没有记录，不用备份。'); return; }
+    copyText(L.diaryText(d)).then(function (done) {
+      if (done) keepMsg('ok', '已复制 ' + n + ' 天的记录，去微信“文件传输助手”或备忘录里粘贴、保存。');
+      else keepMsg('info', '没能自动复制。请长按上面框里的文字，全选后复制。');
+    });
+  }
+  function restoreFromText() {
+    var r = null, done = editDiary(function (d) { r = L.restoreDiary(d, $('#keepText').value); return !!r; });
+    if (!r) { keepMsg('err', '没看懂这段文字。请粘贴“复制全部记录”得到的那一整段。'); return; }
+    if (!done) { keepMsg('err', NOT_SAVED); return; }
+    keepMsg('ok', r.added ? '加回了 ' + r.added + ' 条记录，涉及 ' + r.days + ' 天。' : '这些记录都已经有了，没有新加的。');
+    $('#keepText').value = '';
+    renderDiary();
   }
 
   /* ---------- 设置 ---------- */
@@ -1851,6 +3944,12 @@ var Logic = (function () {
     });
   }
 
+  function paintKeyInfo() {
+    var t = L.keyHint($('#key').value);
+    $('#keyInfo').textContent = t ? t + '。可以和控制台里的密钥对一下。' : '';
+    show($('#keyInfo'), !!t);
+  }
+
   function syncFields() {
     var p = L.providerById(draft.provider);
     Array.prototype.forEach.call(dlg.querySelectorAll('.prov'), function (label) {
@@ -1860,6 +3959,7 @@ var Logic = (function () {
     });
     $('#key').value = draft.keys[p.id] || '';
     $('#key').placeholder = p.keyHint;
+    paintKeyInfo();
     $('#model').value = draft.models[p.id] || '';
     $('#model').placeholder = p.model || '如：gpt-4o';
     $('#modelNote').textContent = p.id === 'custom' ? '要填一个能看图的模型。' : '留空就用默认的 ' + p.model + '。';
@@ -1903,7 +4003,7 @@ var Logic = (function () {
       if (problem) { testMsg('err', problem); return; }
     }
     settings = JSON.parse(JSON.stringify(draft));
-    if (tab === 'photo') renderPhoto(); else renderSearch();
+    TABS[tab][2]();
     // 存不进去（比如无痕模式）时，这次打开期间照样能用，但要让人知道。
     if (!L.saveSettings(store, settings)) { testMsg('err', '这个浏览器不让保存设置（可能开着无痕模式）。这次能用，关掉页面后要重新填。'); return; }
     closeSettings();
@@ -1935,6 +4035,7 @@ var Logic = (function () {
   /* ---------- 接线 ---------- */
 
   buildCats();
+  buildBrands();
   buildProvList();
 
   show($('#btnCam'), coarse);
@@ -1944,6 +4045,34 @@ var Logic = (function () {
 
   $('#tabPhoto').addEventListener('click', function () { setTab('photo'); });
   $('#tabSearch').addEventListener('click', function () { setTab('search'); if (!coarse) $('#q').focus(); });
+  // 正在补记哪一天，点“饮食记录”就回到哪一天；平时打开都是今天
+  $('#tabDiary').addEventListener('click', function () { if (tab !== 'diary') viewDay = recDay; setRecDay(null); setTab('diary'); });
+  $('#recNoteOff').addEventListener('click', function () { setRecDay(null); });
+  $('#toastUndo').addEventListener('click', function () { var undo = toastMore && toastMore.undo; hideToast(); if (undo) undo(); });
+  $('#toastGo').addEventListener('click', function () { var day = toastMore.day; hideToast(); setRecDay(null); setTab('diary'); goDay(day); window.scrollTo(0, 0); });
+
+  $('#dayPrev').addEventListener('click', function () { goDay(L.shiftDay(curDay(), -1)); });
+  $('#dayNext').addEventListener('click', function () { goDay(L.shiftDay(curDay(), 1)); });
+  $('#dayBack').addEventListener('click', function () { goDay(null); });
+  $('#dayInput').addEventListener('change', function (e) { goDay(L.dayDate(e.target.value) ? e.target.value : null); });
+  $('#addSearch').addEventListener('click', function () { setRecDay(curDay()); $('#q').value = ''; setTab('search'); $('#q').focus(); });
+  $('#addPhoto').addEventListener('click', function () { setRecDay(curDay()); setTab('photo'); });
+  $('#addHand').addEventListener('click', function () { showHand($('#handForm').hidden); });
+  $('#keepCopy').addEventListener('click', copyDiary);
+  $('#keepBack').addEventListener('click', restoreFromText);
+  // 别的窗口里记了，或者放着放着过了零点，回来时更新一下（正在改东西就先不动）
+  var seenDay = today();
+  function freshen() {
+    if (tab === 'diary' && !editing && !goalOpen && $('#handForm').hidden) renderDiary();
+  }
+  window.addEventListener('storage', function (e) { if (e.key === L.DIARY_KEY) freshen(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || today() === seenDay) return;
+    seenDay = today();
+    paintRecDay();
+    freshen();
+  });
+
   $('#btnSettings').addEventListener('click', openSettings);
   $('#btnSetup').addEventListener('click', openSettings);
   $('#btnToSearch').addEventListener('click', function () { setTab('search'); if (!coarse) $('#q').focus(); });
@@ -1988,6 +4117,7 @@ var Logic = (function () {
 
   $('#dlgClose').addEventListener('click', closeSettings);
   dlg.addEventListener('click', function (e) { if (e.target === dlg) closeSettings(); });
+  $('#key').addEventListener('input', paintKeyInfo);
   $('#keyShow').addEventListener('click', function () {
     var hidden = $('#key').type === 'password';
     $('#key').type = hidden ? 'text' : 'password';
@@ -1997,7 +4127,7 @@ var Logic = (function () {
   $('#btnTest').addEventListener('click', testConnection);
   $('#btnSave').addEventListener('click', saveSettingsFromDialog);
 
-  setTab(store.getItem(TAB_KEY) === 'search' ? 'search' : 'photo');
+  setTab(store.getItem(TAB_KEY));
 })();
 </script>
 </body>
